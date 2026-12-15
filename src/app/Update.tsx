@@ -1,12 +1,20 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 export function Update() {
+  const [phase, setPhase] = useState<'idle' | 'updating' | 'stalled'>('idle')
+  const reloading = useRef(false)
+  function reload() {
+    if (reloading.current) return
+    reloading.current = true
+    window.location.reload()
+  }
   const [failed, setFailed] = useState(false)
   const [registration, setRegistration] = useState<ServiceWorkerRegistration>()
   const {
     needRefresh: [ready, setReady],
     updateServiceWorker,
   } = useRegisterSW({
+    onNeedReload: reload,
     onRegisteredSW: (_, reg) => setRegistration(reg),
     onRegisterError: () => setFailed(true),
   })
@@ -29,6 +37,33 @@ export function Update() {
       window.clearInterval(timer)
     }
   }, [registration, setReady])
+  useEffect(() => {
+    if (phase !== 'updating') return
+    if (!registration?.waiting) {
+      reload()
+      return
+    }
+    const workers = navigator.serviceWorker
+    workers.addEventListener('controllerchange', reload)
+    const timer = window.setTimeout(() => setPhase('stalled'), 10000)
+    void updateServiceWorker().catch(() => setPhase('stalled'))
+    return () => {
+      window.clearTimeout(timer)
+      workers.removeEventListener('controllerchange', reload)
+    }
+  }, [phase, registration, updateServiceWorker])
+  if (phase === 'updating')
+    return (
+      <aside className="toast" role="status">
+        Updating…
+      </aside>
+    )
+  if (phase === 'stalled')
+    return (
+      <aside className="toast" role="status">
+        Update delayed. <button onClick={reload}>Reload</button>
+      </aside>
+    )
   if (!ready && !failed) return null
   return (
     <aside className="toast" role="status">
@@ -41,11 +76,7 @@ export function Update() {
       >
         {failed ? 'Dismiss' : 'Later'}
       </button>
-      {!failed && (
-        <button onClick={() => void updateServiceWorker(true).catch(() => setFailed(true))}>
-          Update
-        </button>
-      )}
+      {!failed && <button onClick={() => setPhase('updating')}>Update</button>}
     </aside>
   )
 }
