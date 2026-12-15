@@ -1,20 +1,14 @@
 import { ArrowUpDown } from 'lucide-react'
 import './temperature.css'
 import { Button } from '../../components/ui/controls'
-import { Field, Modes, Photo, num, useDraft, usePhoto } from '../../components/patterns/photo'
+import { Field, Photo, num, useDraft, usePhoto } from '../../components/patterns/photo'
 import { convert, correct } from './math'
 const presets = ['2800', '3200', '4500', '5500', '5600', '6500', '7500']
 const defaults = { mode: 0, source: '5600', target: '3200', draft: '3200', kelvin: true }
 export default function Page() {
   const { tr, fmt, signed } = usePhoto(),
     { d, update, actions } = useDraft('color-temperature', defaults, (x) => [0, 1].includes(x.mode))
-  const modes = (
-    <Modes
-      labels={[tr('Conversion', '换算'), tr('Correction', '校正')]}
-      index={d.mode}
-      change={(mode) => update({ mode })}
-    />
-  )
+  const modes = {index:d.mode, change:(mode:number)=>update({mode})}
   const mired = tr('Mired', '迈尔德'),
     kelvin = tr('Kelvin', '开尔文')
   if (!d.mode) {
@@ -39,14 +33,14 @@ export default function Page() {
         </div>
         <div className="kelvin-presets">
           {['3200', '4500', '5600', '6500'].map((x) => (
-            <button
+            <Button variant="preset"
               key={x}
               aria-pressed={temperature === Number(x)}
               onClick={() => update({ draft: x, kelvin: true })}
             >
               {x}
               {' K'}
-            </button>
+            </Button>
           ))}
         </div>
         {[true, false].map((k) => (

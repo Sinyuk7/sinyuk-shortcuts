@@ -1,3 +1,4 @@
+import { Command } from '../components/ui/controls'
 import { useLanguage } from '../i18n/LanguageProvider'
 import { gallery } from './messages'
 import { useState } from 'react'
@@ -6,7 +7,8 @@ import { Button, KeyValueRow, ResultDisplay, Segments } from '../components/ui/c
 import { NumericInput } from '../components/ui/numeric-input'
 import { decimal } from '../components/ui/decimal'
 import { Input } from '../components/ui/input'
-import { Field, Modes, Photo } from '../components/patterns/photo'
+import { Field, Photo } from '../components/patterns/photo'
+import { ToolModes } from '../components/ui/modes'
 
 export default function Gallery() {
   const { locale } = useLanguage()
@@ -83,6 +85,13 @@ export default function Gallery() {
       <section>
         <h2>{m.controls}</h2>
         <div className="flex flex-wrap gap-3">
+          <Button
+            variant="preset"
+            aria-pressed={dimension === 1}
+            onPress={() => setDimension(dimension ? 0 : 1)}
+          >
+            {m.distance}
+          </Button>
           <Button disabled>{m.unavailable}</Button>
           <Input aria-label={m.example} placeholder={m.text} className="w-40 bg-(--surface)" />
         </div>
@@ -128,14 +137,14 @@ export default function Gallery() {
             <>
               <Segments label={m.previewsize}>
                 {[80, 160, 240].map((n) => (
-                  <button
+                  <Command
                     key={n}
                     className="flex-1"
                     aria-pressed={size === n}
                     onClick={() => setSize(n)}
                   >
                     {n}
-                  </button>
+                  </Command>
                 ))}
               </Segments>
               <dl className="grouped">
@@ -147,23 +156,30 @@ export default function Gallery() {
       </section>
       <section>
         <h2>{m.instrument}</h2>
-        <Photo
-          label={dimension ? m.distance : m.width}
-          value={decimal(reading, 2) === null ? undefined : reading + ' mm'}
-          modes={<Modes labels={[m.width, m.distance]} index={dimension} change={setDimension} />}
-          actions={{ saved: true, reset: () => change('2') }}
+        <ToolModes
+          value={[
+            { en: gallery.en.width, 'zh-Hans': gallery['zh-Hans'].width },
+            { en: gallery.en.distance, 'zh-Hans': gallery['zh-Hans'].distance },
+          ]}
         >
-          <NumericInput
-            instrument
+          <Photo
             label={dimension ? m.distance : m.width}
-            draft={reading}
-            unit="mm"
-            precision={2}
-            onChange={change}
-            presets={['1', '2', '5']}
-            move={(dir) => change(String(Math.max(0, (decimal(reading, 2) ?? 0) + dir)))}
-          />
-        </Photo>
+            value={decimal(reading, 2) === null ? undefined : reading + ' mm'}
+            modes={{ index: dimension, change: setDimension }}
+            actions={{ saved: true, reset: () => change('2') }}
+          >
+            <NumericInput
+              instrument
+              label={dimension ? m.distance : m.width}
+              draft={reading}
+              unit="mm"
+              precision={2}
+              onChange={change}
+              presets={['1', '2', '5']}
+              move={(dir) => change(String(Math.max(0, (decimal(reading, 2) ?? 0) + dir)))}
+            />
+          </Photo>
+        </ToolModes>
         <div className="mx-auto mt-4 max-w-72">
           <Calculator instrument>
             <ResultDisplay label={m.narrow}>{'12,345,678.901 EV'}</ResultDisplay>

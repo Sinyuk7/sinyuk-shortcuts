@@ -1,7 +1,7 @@
 import { exposureStudy } from '../dev/study'
 import { useLanguage } from '../i18n/LanguageProvider'
 import { Preferences } from './Preferences'
-import { Library, Sidebar } from './Library'
+import { LibraryScaffold, Sidebar } from './Library'
 import type { Category } from './registry'
 import {
   Component,
@@ -13,8 +13,9 @@ import {
   type ReactNode,
 } from 'react'
 import { PageHeader } from '../components/patterns/pages'
-import { WorkspaceHeader } from '../components/patterns/workspace'
+import { WorkspaceHeader, ToolbarSlot } from '../components/patterns/workspace'
 import { Button } from '../components/ui/controls'
+import { ToolModes } from '../components/ui/modes'
 import { Link, Route, Routes, useLocation } from 'react-router'
 import { ChevronLeft } from 'lucide-react'
 import { readAppearance, saveAppearance } from '../platform/storage'
@@ -23,6 +24,7 @@ import { Update, type OfflineState } from './Update'
 import { Help } from './Help'
 
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
+if (import.meta.env.DEV) void import('../dev/study.css')
 
 function Failure() {
   const { t } = useLanguage()
@@ -41,53 +43,50 @@ class Boundary extends Component<{ children: ReactNode; fallback?: ReactNode }> 
     return this.state.failed ? (this.props.fallback ?? <Failure />) : this.props.children
   }
 }
-function ToolPage({ tool }: { tool: Tool }) {
-  const { locale, t } = useLanguage()
+function ToolHeader({
+  tool,
+  toolbar,
+}: {
+  tool: Tool
+  toolbar: (node: HTMLDivElement | null) => void
+}) {
+  const { locale } = useLanguage()
   const title = tool.name[locale]
+  return tool.layout === 'visual' ? (
+    <WorkspaceHeader title={title} toolbar={toolbar} />
+  ) : (
+    <PageHeader title={title}>
+      {tool.help && <Help key={locale} load={tool.help[locale]} title={title} />}
+    </PageHeader>
+  )
+}
+function ToolScaffold({ tool }: { tool: Tool }) {
+  const { t } = useLanguage()
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
   const loading = (
     <p data-loading role="status">
       {t.loading}
     </p>
   )
   return (
-    <>
-      {!tool.workspace && (
-        <PageHeader title={title}>
-          {tool.help && <Help key={locale} load={tool.help[locale]} title={title} />}
-        </PageHeader>
-      )}
-      <div data-tool={tool.id} className={tool.demo ? 'center' : undefined}>
+    <div data-tool={tool.id} data-layout={tool.layout}>
+      <ToolHeader tool={tool} toolbar={setToolbar} />
+      <div className={tool.demo ? 'tool-body center' : 'tool-body'}>
         {tool.demo && <tool.icon size={48} className="text-accent" />}
-        <Boundary
-          fallback={
-            tool.workspace ? (
-              <>
-                <WorkspaceHeader title={title} />
-                <Failure />
-              </>
-            ) : undefined
-          }
-        >
-          <Suspense
-            fallback={
-              tool.workspace ? (
-                <>
-                  <WorkspaceHeader title={title} />
-                  {loading}
-                </>
-              ) : (
-                loading
-              )
-            }
-          >
-            <tool.Page />
+        <Boundary>
+          <Suspense fallback={loading}>
+            <ToolbarSlot value={toolbar}>
+              <ToolModes value={tool.modes}>
+                <tool.Page />
+              </ToolModes>
+            </ToolbarSlot>
           </Suspense>
         </Boundary>
       </div>
-    </>
+    </div>
   )
 }
-export default function App() {
+export default function AppScaffold() {
   const { t, locale } = useLanguage()
   const { pathname, state } = useLocation()
   const settings = pathname === '/settings'
@@ -146,14 +145,14 @@ export default function App() {
         className={
           settings
             ? 'settings-main'
-            : activeTool?.workspace
+            : activeTool?.layout === 'visual'
               ? 'workspace-main'
               : activeTool
                 ? 'tool-main'
                 : undefined
         }
       >
-        {!home && (settings || !activeTool?.workspace) && (
+        {!home && (settings || activeTool?.layout !== 'visual') && (
           <Link className="back" state={{ category }} to={returnPath} replace={returnPath !== '/'}>
             <ChevronLeft />
             {returnPath === '/' ? title : (activeTool?.name[locale] ?? t.designSystem)}
@@ -178,7 +177,7 @@ export default function App() {
             <Route
               path="/"
               element={
-                <Library
+                <LibraryScaffold
                   category={category}
                   title={title}
                   query={query}
@@ -190,7 +189,7 @@ export default function App() {
             />
             <Route path="/settings" element={null} />
             {tools.map((t) => (
-              <Route key={t.id} path={toolPath(t)} element={<ToolPage key={t.id} tool={t} />} />
+              <Route key={t.id} path={toolPath(t)} element={<ToolScaffold key={t.id} tool={t} />} />
             ))}
             <Route path="*" element={<h1>{t.missing}</h1>} />
           </Routes>

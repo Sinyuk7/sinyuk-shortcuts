@@ -1,3 +1,4 @@
+import { Command } from '../components/ui/controls'
 import { Link, useNavigate } from 'react-router'
 import { LayoutGrid, List, Search, Settings, SearchX } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageProvider'
@@ -70,7 +71,7 @@ export function Sidebar({
     </aside>
   )
 }
-export function Library({
+export function LibraryScaffold({
   category,
   title,
   query,
@@ -112,7 +113,7 @@ export function Library({
           {[LayoutGrid, List].map((Icon, i) => {
             const label = i ? t.list : t.grid
             return (
-              <button
+              <Command
                 key={i}
                 title={label}
                 aria-label={label}
@@ -120,16 +121,16 @@ export function Library({
                 onClick={() => setList(!!i)}
               >
                 <Icon size={18} />
-              </button>
+              </Command>
             )
           })}
         </Segments>
       </PageHeader>
       <nav className="mobile filters" aria-label={t.categories}>
         {navigation.map((name) => (
-          <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>
+          <Command key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>
             {name ? t[name] : t.all}
-          </button>
+          </Command>
         ))}
       </nav>
       {matches.length ? (
@@ -152,14 +153,14 @@ export function Library({
         <div className="center" role="status">
           <SearchX size={44} />
           <h2>{t.empty}</h2>
-          <button
+          <Command
             onClick={() => {
               setQuery('')
               setCategory('')
             }}
           >
             {t.clear}
-          </button>
+          </Command>
         </div>
       )}
     </>

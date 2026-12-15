@@ -142,13 +142,15 @@ main > div {
   font-variant-numeric: tabular-nums;
   gap: var(--space-3);
 }
-.instrument .modes {
+[data-mode-selector] {
+  flex: 1;
   height: auto;
   font-size: var(--detail);
 }
-.instrument .modes button {
+[data-mode-selector] button {
   flex: 1;
   overflow-wrap: anywhere;
+  font-weight: 550;
 }
 .instrument .result {
   padding-block: var(--space-2);
@@ -342,10 +344,6 @@ main > div {
 .meter-layout {
   container: meter / inline-size;
 }
-.meter-layout.single {
-  max-width: var(--form-width);
-  margin-inline: auto;
-}
 .meter-summary {
   display: contents;
 }
@@ -406,19 +404,90 @@ main > div {
 }
 .meter-layout .result output:not(.long-value) {
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
-.meter-layout.single .result output:not(.long-value) {
-  font-size: clamp(3.5rem, 18cqi, 5rem);
-  line-height: 1.12;
-}
-.meter-layout.single .result {
-  padding-block: var(--space-3);
-}
-.meter-layout.single .secondary {
-  margin-top: var(--space-2);
-}
-.meter-layout.single .meter-summary > p {
+.meter-summary > p {
   text-align: center;
   color: var(--text-tertiary);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 48px;
+  border-bottom: 1px solid var(--separator);
+}
+.form-row:last-child {
+  border: 0;
+}
+.form-row:is(label) {
+  cursor: pointer;
+}
+.form-row select,
+.form-row input {
+  max-width: 58%;
+  min-height: var(--target);
+  text-align: end;
+  color: var(--accent);
+  accent-color: var(--accent);
+}
+.form-row select {
+  height: var(--target);
+}
+.form-row input {
+  width: 4rem;
+}
+.form-row input[type='checkbox'] {
+  width: 20px;
+  min-height: 20px;
+}
+.picker-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1;
+  font-size: var(--detail);
+  color: var(--text-secondary);
+}
+.picker-action strong {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: var(--section);
+}
+.preset-action {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.preset-action[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.quiet-action {
+  margin-top: var(--space-2);
+  width: 100%;
+}
+:where(button, select, summary) {
+  min-width: var(--target);
+  min-height: var(--target);
+}
+input[type='checkbox'] {
+  width: var(--space-5);
+  height: var(--space-5);
+  accent-color: var(--accent);
+}
+button[data-pressed] {
+  opacity: 0.8;
+}
+button[data-focus-visible] {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+button[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
 }

@@ -12,6 +12,20 @@ test('temporary tool review', async ({ page }) => {
   await tool.waitFor()
   await tool.locator('[data-loading]').waitFor({ state: 'detached' })
   await expect(tool.getByRole('alert')).toHaveCount(0)
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.screenshot({ path: `output/review/${id}/393-light.png`, fullPage: true })
+  const modes = tool.locator('[data-mode-selector] button')
+  for (let index = 0; index < (await modes.count()); index++) {
+    await modes.nth(index).click()
+    await expect(modes.nth(index)).toHaveAttribute('aria-pressed', 'true')
+    await page.screenshot({
+      path: `output/review/${id}/393-light-mode-${index}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    })
+  }
+  if (await modes.count()) await modes.first().click()
   for (const [width, height, colorScheme] of [
     [393, 852, 'dark'],
     [1440, 900, 'light'],

@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { Checkbox, Select, Disclosure, FormRow } from '../../components/ui/controls'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Input } from '../../components/ui/input'
 import {
   Download,
   Ellipsis,
@@ -9,19 +11,20 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import {
-  WorkspaceHeader,
+  ToolbarActions,
+  VisualContent,
   WorkspaceSettingsLink,
   WorkspaceCommand,
   AdaptivePanel,
 } from '../../components/patterns/workspace'
-import { Button, Segments } from '../../components/ui/controls'
+import { Button } from '../../components/ui/controls'
+import { ModeSelector } from '../../components/ui/modes'
 import { Viewer } from '../../components/image/Viewer'
 import { useImageImport } from '../../components/image/ImageImport'
 import { decode, ImageSizeError } from '../../components/image/pipeline'
 import { encode, download, shareable, type Legend } from '../../components/image/export'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { read, save } from '../../platform/storage'
-import { metadata } from './metadata'
 import { assets, high } from './lut'
 import { messages, type Copy } from './messages'
 import { bands, type RangeOptions } from './mapping'
@@ -44,14 +47,6 @@ function settings() {
 }
 const presets = { all: [0, 255], shadows: [0, 79], mid: [80, 199], lights: [200, 255] } as const
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="fc-row">
-      {label}
-      {children}
-    </label>
-  )
-}
 function Parameters({
   boundsOnly = false,
   m,
@@ -73,8 +68,8 @@ function Parameters({
   const bounds = (
     <div className="fc-bounds">
       {[m.low, m.high].map((label, i) => (
-        <Row label={label} key={i}>
-          <input
+        <FormRow grouped label={label} key={i}>
+          <Input
             inputMode="numeric"
             aria-invalid={!valid}
             value={draft[i]}
@@ -88,7 +83,7 @@ function Parameters({
                 change({ ...value, low, high })
             }}
           />
-        </Row>
+        </FormRow>
       ))}
       {!valid && <p role="alert">{m.invalid}</p>}
     </div>
@@ -96,8 +91,8 @@ function Parameters({
   if (boundsOnly) return <div className="fc-group">{bounds}</div>
   return (
     <div className="fc-quick">
-      <Row label={m.range}>
-        <select
+      <FormRow grouped label={m.range}>
+        <Select
           aria-label={m.range}
           value={preset ?? 'custom'}
           onChange={(e) => {
@@ -114,11 +109,11 @@ function Parameters({
           <option disabled value="custom">
             {m.custom}
           </option>
-        </select>
-      </Row>
+        </Select>
+      </FormRow>
       {bounds}
-      <Row label={m.step}>
-        <select
+      <FormRow grouped label={m.step}>
+        <Select
           aria-label={m.step}
           value={value.step}
           onChange={(e) => change({ ...value, step: Number(e.target.value) })}
@@ -126,15 +121,14 @@ function Parameters({
           {[2, 5, 10, 15, 20, 32, 64].map((n) => (
             <option key={n}>{n}</option>
           ))}
-        </select>
-      </Row>
-      <Row label={m.contour}>
-        <input
-          type="checkbox"
+        </Select>
+      </FormRow>
+      <FormRow grouped label={m.contour}>
+        <Checkbox
           checked={value.contour}
           onChange={(e) => change({ ...value, contour: e.target.checked })}
         />
-      </Row>
+      </FormRow>
     </div>
   )
 }
@@ -272,7 +266,8 @@ export default function Page() {
     warn(!keys.map((key) => save(prefix + key, next[key])).every(Boolean))
   }
 
-  function open(next: Panel, event: MouseEvent<HTMLElement>) {
+  function open(next: Panel, event: { currentTarget: Element }) {
+    if (!(event.currentTarget instanceof HTMLElement)) return
     opener.current = event.currentTarget
     setPanel(next)
   }
@@ -309,8 +304,7 @@ export default function Page() {
   const parameters = !classic && (
     <>
       <Parameters {...parameterProps} boundsOnly />
-      <details className="fc-bands">
-        <summary>{m.bands}</summary>
+      <Disclosure className="fc-bands" label={m.bands}>
         <ul>
           {steps.map(({ start, end, color }) => (
             <li key={start}>
@@ -319,7 +313,7 @@ export default function Page() {
             </li>
           ))}
         </ul>
-      </details>
+      </Disclosure>
     </>
   )
   const panelTitles = {
@@ -331,8 +325,7 @@ export default function Page() {
   }
 
   return (
-    <div
-      className="fc"
+    <VisualContent
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes('Files')) event.preventDefault()
       }}
@@ -342,33 +335,35 @@ export default function Page() {
         if (!panel) source.accept(event.dataTransfer.files[0]!)
       }}
     >
-      <WorkspaceHeader title={metadata.name[locale]}>
-        {photo ? (
-          <>
-            <WorkspaceCommand
-              icon={Share}
-              label={m.export}
-              disabled={!result || pending}
-              aria-haspopup="dialog"
-              onClick={(event) => open('export', event)}
-            />
-            <WorkspaceCommand
-              ref={moreAction}
-              icon={Ellipsis}
-              label={m.more}
-              aria-haspopup="dialog"
-              onClick={(event) => open('more', event)}
-            />
-          </>
-        ) : (
-          <WorkspaceCommand
-            icon={Settings2}
-            label={m.settings}
-            aria-haspopup="dialog"
-            onClick={(event) => open('settings', event)}
-          />
-        )}
-      </WorkspaceHeader>
+      <ToolbarActions
+        items={
+          photo
+            ? [
+                {
+                  icon: Share,
+                  label: m.export,
+                  disabled: !result || pending,
+                  'aria-haspopup': 'dialog',
+                  onClick: (event) => open('export', event),
+                },
+                {
+                  icon: Ellipsis,
+                  label: m.more,
+                  ref: moreAction,
+                  'aria-haspopup': 'dialog',
+                  onClick: (event) => open('more', event),
+                },
+              ]
+            : [
+                {
+                  icon: Settings2,
+                  label: m.settings,
+                  'aria-haspopup': 'dialog',
+                  onClick: (event) => open('settings', event),
+                },
+              ]
+        }
+      />
 
       {photo ? (
         <Viewer key={photo.id} image={photo.image} result={result?.pixels}>
@@ -384,9 +379,9 @@ export default function Page() {
               (analysis?.error ? (
                 <div className="fc-feedback" role="alert">
                   {m[analysis.error]}{' '}
-                  <button className="fc-retry" onClick={() => setRetry(retry + 1)}>
+                  <Button variant="quiet" onClick={() => setRetry(retry + 1)}>
                     {m.retry}
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <p role="status" className="fc-feedback">
@@ -411,15 +406,13 @@ export default function Page() {
                 </div>
               </div>
             )}
+            {!classic && <Parameters {...parameterProps} />}
             <div className="fc-mode">
-              <Segments label={m.mode}>
-                <button aria-pressed={classic} onClick={() => setClassic(true)}>
-                  {m.classic}
-                </button>
-                <button aria-pressed={!classic} onClick={() => setClassic(false)}>
-                  {m.lum}
-                </button>
-              </Segments>
+              <ModeSelector
+                label={m.mode}
+                index={classic ? 0 : 1}
+                change={(i) => setClassic(i === 0)}
+              />
               {!classic && (
                 <WorkspaceCommand
                   icon={SlidersHorizontal}
@@ -429,11 +422,10 @@ export default function Page() {
                 />
               )}
             </div>
-            {!classic && <Parameters {...parameterProps} />}
           </div>
         </Viewer>
       ) : (
-        <section className="fc-empty" aria-labelledby="fc-empty-title">
+        <section className="visual-empty fc-empty" aria-labelledby="fc-empty-title">
           <div className="fc-empty-symbol" aria-hidden="true">
             <Images size={42} strokeWidth={1.45} />
             <span>
@@ -508,7 +500,7 @@ export default function Page() {
                   showLabel
                   onClick={() => setPanel('settings')}
                 />
-                <WorkspaceSettingsLink onClose={close}/>
+                <WorkspaceSettingsLink onClose={close} />
               </div>
               {caption && <p className="fc-caption">{caption}</p>}
             </>
@@ -517,8 +509,8 @@ export default function Page() {
             <>
               <div className="fc-group">
                 {(['precision', 'size', 'format'] as const).map((key) => (
-                  <Row key={key} label={m[key]}>
-                    <select
+                  <FormRow grouped key={key} label={m[key]}>
+                    <Select
                       aria-label={m[key]}
                       value={prefs[key]}
                       onChange={(event) => update({ ...prefs, [key]: event.target.value })}
@@ -529,19 +521,18 @@ export default function Page() {
                           {key === 'size' ? ' px' : key === 'precision' ? '³' : ''}
                         </option>
                       ))}
-                    </select>
-                  </Row>
+                    </Select>
+                  </FormRow>
                 ))}
-                <Row label={m.legend}>
-                  <input
-                    type="checkbox"
+                <FormRow grouped label={m.legend}>
+                  <Checkbox
                     checked={prefs.legend === 'on'}
                     onChange={(event) =>
                       update({ ...prefs, legend: event.target.checked ? 'on' : 'off' })
                     }
                   />
-                </Row>
-                <div className="fc-row">
+                </FormRow>
+                <div className="form-row">
                   {m.watermark}
                   <span>{m.fixed}</span>
                 </div>
@@ -561,6 +552,6 @@ export default function Page() {
           )}
         </AdaptivePanel>
       )}
-    </div>
+    </VisualContent>
   )
 }

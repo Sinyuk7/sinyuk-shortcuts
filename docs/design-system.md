@@ -13,6 +13,18 @@ A person should be able to open a tool, do one job and leave. Use Shortcuts as a
 
 ## Sources of truth
 
+### Framework contract
+
+`AppScaffold` owns history, focus, safe insets, document scrolling, responsive sidebar and the background route behind Settings. `LibraryScaffold` owns the library title, toolbar, search and view choice. Only the registry creates tool destinations. The same `ToolScaffold` keeps `ToolHeader` mounted outside lazy loading, error recovery and mode changes. Tools never supply a header or page geometry. In the visual shell `ToolbarActions` projects one or two named icon commands; it cannot replace navigation or inject arbitrary children.
+
+The old shell inferred width from `.meter-layout:not(.single)` using `:has()`. Only Adjust set `single`, so changing a reading mode changed the back link, header, available columns and numeric type. Now all document tools use the same navigation axis. Only `.tool-body` follows `form` (36rem) or `meter` (up to 62rem); visual tools use a full-window photo surface with a compact header. Reserve a stable scrollbar gutter only on document tools. Never infer a policy from rendered descendants or mode state.
+
+Use [controls](../src/components/ui/controls.tsx) for buttons, presets, pickers, rows, sections, select, checkbox, slider and disclosure. React Aria Button supplies press, hover, disabled and keyboard focus states, including icon commands, segmented choices and steppers. Use native select for platform pickers and native range/checkbox/details semantics. `NumericInput` retains string drafts (including fractions); `Field`, `Steps`, `ResultDisplay` and the `Photo` action bar provide measurement behavior. `AdaptivePanel` retains native dialog focus containment and responsive sheets. Avoid speculative components for unused interactions.
+
+Feature CSS is parsed by [the Vite transform](../build/feature-css.ts) in development and production. Every selector branch is scoped to its tool body; global rules, shell overrides and viewport ownership fail validation. Keep local graphics, e.g. EV ticks, temperature gradients and tonal swatches, with the tool. Do not style the shell from feature code. Development studies are not production policies.
+
+The Quality workflow runs ESLint and actual invalid examples, page registration checks, browser geometry, accessibility, visual candidates and offline production tests. A passing local run does not configure branch protection. Require the `check` job in repository rules. Only human-approved per-platform references belong under `docs/references`; missing references produce candidates, not approval. Real Safari, VoiceOver, zoom, OS pickers and subjective visual quality require device review.
+
 Use [one interface language](localization.md) at a time. Preserve native language names, brand, units and standard abbreviations. Use local system fonts with PingFang SC fallback, natural spacing, 1.5 body and 1.3 Chinese heading line height. Allow labels to wrap without clipping. Review both languages in both appearances.
 
 - [Tokens](../src/styles/tokens.css) define semantic roles. [App](../src/styles/app.css) owns the shell, responsive library and preferences. [Patterns](../src/styles/patterns.css) owns shared tool layouts and controls. Keep feature-specific styles next to the feature.

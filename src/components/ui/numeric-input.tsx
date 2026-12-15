@@ -1,3 +1,4 @@
+import { Command, Select } from './controls'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { useId } from 'react'
 import { decimal } from './decimal'
@@ -38,7 +39,11 @@ export function NumericInput({
   const { t, locale } = useLanguage()
   const inputId = useId(),
     errorId = useId()
-  const errorText = validate ? validate(draft) : draft !== '' && decimal(draft, precision) === null ? t.decimal(precision) : undefined
+  const errorText = validate
+    ? validate(draft)
+    : draft !== '' && decimal(draft, precision) === null
+      ? t.decimal(precision)
+      : undefined
   const invalid = Boolean(errorText)
   const shownDraft = displayDraft ?? draft
   if (instrument) {
@@ -49,9 +54,15 @@ export function NumericInput({
       const name = `${direction < 0 ? (zh ? '减少' : 'Decrease') : zh ? '增加' : 'Increase'} ${accessibleLabel}`
       return (
         move && (
-          <button disabled={disabled} type="button" title={name} aria-label={name} onClick={() => move(direction)}>
+          <Command
+            disabled={disabled}
+            type="button"
+            title={name}
+            aria-label={name}
+            onClick={() => move(direction)}
+          >
             <Icon size={20} />
-          </button>
+          </Command>
         )
       )
     }
@@ -82,7 +93,12 @@ export function NumericInput({
           {presets && (
             <div className="preset" title={menu}>
               <ChevronDown size={18} />
-              <select disabled={disabled} aria-label={menu} value="" onChange={(e) => onChange(e.target.value)}>
+              <Select
+                disabled={disabled}
+                aria-label={menu}
+                value=""
+                onChange={(e) => onChange(e.target.value)}
+              >
                 <option disabled value="">
                   {menu}
                 </option>
@@ -91,7 +107,7 @@ export function NumericInput({
                     {p} {unit}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
         </div>

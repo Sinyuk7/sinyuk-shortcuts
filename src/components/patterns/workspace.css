@@ -1,3 +1,42 @@
+[data-tool][data-layout='visual'] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 300px;
+  height: 100dvh;
+  padding-bottom: max(var(--space-1), env(safe-area-inset-bottom));
+}
+[data-layout='visual'] > .tool-body {
+  min-height: 0;
+}
+.visual-content {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+}
+.visual-content > .image-view:not(.image-view-full) {
+  width: auto;
+  min-height: 0;
+  margin: var(--space-3) max(var(--visual-inset), env(safe-area-inset-right)) 0
+    max(var(--visual-inset), env(safe-area-inset-left));
+}
+.visual-content {
+  --visual-inset: var(--space-3);
+}
+@media (min-width: 820px) and (min-height: 500px) {
+  .visual-content {
+    --visual-inset: var(--space-5);
+  }
+}
+.visual-empty {
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  padding: var(--space-4) max(var(--space-6), env(safe-area-inset-right)) var(--space-6)
+    max(var(--space-6), env(safe-area-inset-left));
+  overflow: auto;
+}
 main.workspace-main {
   padding: 0;
 }

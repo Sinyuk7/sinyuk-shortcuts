@@ -1,10 +1,67 @@
-import { useLayoutEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useId,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+} from 'react'
+import { createPortal } from 'react-dom'
+import { Command } from '../ui/controls'
 import { ChevronLeft, Settings, X, type LucideIcon } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import './workspace.css'
 
-export function WorkspaceHeader({ title, children }: { title: string; children?: ReactNode }) {
+export const ToolbarSlot = createContext<HTMLDivElement | null>(null)
+export function VisualContent({
+  children,
+  onDragOver,
+  onDrop,
+}: Pick<ComponentProps<'div'>, 'children' | 'onDragOver' | 'onDrop'>) {
+  return (
+    <div className="visual-content" onDragOver={onDragOver} onDrop={onDrop}>
+      {children}
+    </div>
+  )
+}
+type ToolbarAction = Pick<
+  ComponentProps<typeof WorkspaceCommand>,
+  'label' | 'icon' | 'disabled' | 'ref' | 'onClick' | 'aria-haspopup'
+>
+export function ToolbarActions({
+  items,
+}: {
+  items: [ToolbarAction] | [ToolbarAction, ToolbarAction]
+}) {
+  const slot = useContext(ToolbarSlot)
+  return (
+    slot &&
+    createPortal(
+      items.map(({ icon, label, disabled, ref, onClick, 'aria-haspopup': popup }, i) => (
+        <WorkspaceCommand
+          key={i}
+          icon={icon}
+          label={label}
+          disabled={disabled}
+          ref={ref}
+          onClick={onClick}
+          aria-haspopup={popup}
+        />
+      )),
+      slot,
+    )
+  )
+}
+export function WorkspaceHeader({
+  title,
+  toolbar,
+}: {
+  title: string
+  toolbar: Ref<HTMLDivElement>
+}) {
   const { state } = useLocation()
   const { t } = useLanguage()
   return (
@@ -19,7 +76,7 @@ export function WorkspaceHeader({ title, children }: { title: string; children?:
         <ChevronLeft aria-hidden="true" />
       </Link>
       <h1>{title}</h1>
-      <div className="workspace-heading-actions">{children}</div>
+      <div className="workspace-heading-actions" ref={toolbar} />
     </header>
   )
 }
@@ -46,13 +103,14 @@ export function WorkspaceCommand({
   showLabel = false,
   className = '',
   ...props
-}: Omit<ComponentProps<'button'>, 'children'> & {
+}: Omit<ComponentProps<typeof Command>, 'children' | 'className' | 'style'> & {
+  className?: string
   icon: LucideIcon
   label: string
   showLabel?: boolean
 }) {
   return (
-    <button
+    <Command
       type="button"
       className={`workspace-command ${className}`}
       aria-label={label}
@@ -61,7 +119,7 @@ export function WorkspaceCommand({
     >
       <Icon aria-hidden="true" />
       {showLabel && <span>{label}</span>}
-    </button>
+    </Command>
   )
 }
 

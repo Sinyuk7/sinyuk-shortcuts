@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { catalog, loadedBody } from '../catalog'
 
 for (const locale of ['en', 'zh-Hans'] as const)
   test.describe(locale, () => {
@@ -18,22 +19,20 @@ for (const locale of ['en', 'zh-Hans'] as const)
         test(`${width} ${colorScheme}`, async ({ page }) => {
           await page.setViewportSize({ width, height })
           await page.emulateMedia({ colorScheme })
+          await page.goto('/')
+          const registered = await catalog(page)
           for (const [name, path, selector] of [
             ['home', '/', '.tiles'],
             ['list', '/', '.rows'],
             ['settings', '/settings', 'fieldset'],
-            ['counter', '/tools/hello-world', 'output'],
-            ['demo', '/tools/aperture', '.center p:not([role="status"])'],
-            ...['exposure', 'light-summation', 'color-temperature', 'light-falloff'].map(
-              (id) => [id, '/tools/' + id, '.meter-layout output'] as const,
-            ),
-            ['false-color', '/tools/false-color', '.fc-empty'],
+            ...registered.map((tool) => [tool.id, tool.path, loadedBody] as const),
             ['gallery', '/dev/design-system', '.preview img'],
           ] as const) {
             if (name === 'list')
               await page.getByLabel(locale === 'en' ? 'List view' : '列表视图').click()
-            else await page.goto(path)
+            else if (name !== 'home') await page.goto(path)
             await page.locator(selector).first().waitFor()
+            await expect(page.locator('[data-loading]')).toHaveCount(0)
             await expect(page.locator('html')).toHaveAttribute('lang', locale)
             await page.evaluate(() => document.fonts.ready)
             const small = await page
@@ -52,12 +51,12 @@ for (const locale of ['en', 'zh-Hans'] as const)
                   .map((node) => node.outerHTML.slice(0, 100)),
               )
             expect.soft(small, name).toEqual([])
-            if (selector === '.meter-layout output') {
+            if (selector === loadedBody && (await page.locator('.meter-layout output').count())) {
               const params = (await page.locator('.parameters').boundingBox())!
               const result = (await page.locator('.result').boundingBox())!
               expect
                 .soft(
-                  width >= 1180 && name !== 'exposure'
+                  width >= 1180 && registered.find((tool) => tool.id === name)?.layout === 'meter'
                     ? result.x >= params.x + params.width
                     : result.y + result.height <= params.y,
                   name,

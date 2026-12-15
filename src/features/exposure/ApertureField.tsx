@@ -1,3 +1,4 @@
+import {Button} from '../../components/ui/controls'
 import { useCallback, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Field, usePhoto, num } from '../../components/patterns/photo'
@@ -29,11 +30,11 @@ export function ApertureField({
   return (
     <div className="aperture-field">
       {standard ? (
-        <button ref={trigger} className="aperture-standard" aria-haspopup="dialog" onClick={show}>
+        <Button ref={trigger} variant="picker" aria-haspopup="dialog" onClick={show}>
           <span>{label}</span>
           <strong>{'f/' + value}</strong>
           <ChevronDown size={18} />
-        </button>
+        </Button>
       ) : (
         <>
           <Field label={label} value={value} change={change} unit="" />
@@ -56,7 +57,7 @@ export function ApertureField({
         >
           <div className="aperture-options">
             {(all ? apertures : common).map((x) => (
-              <button
+              <Button variant="preset"
                 key={x}
                 aria-pressed={Number(x) === num(value)}
                 onClick={() => {
@@ -65,12 +66,12 @@ export function ApertureField({
                 }}
               >
                 {'f/' + x}
-              </button>
+              </Button>
             ))}
           </div>
-          <button className="aperture-more" aria-expanded={all} onClick={() => setAll(!all)}>
+          <Button variant="quiet" aria-expanded={all} onClick={() => setAll(!all)}>
             {all ? tr('Common stops', '常用档位') : tr('All stops · ⅓ EV', '全部档位 · ⅓ EV')}
-          </button>
+          </Button>
         </AdaptivePanel>
       )}
     </div>

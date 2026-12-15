@@ -1,9 +1,11 @@
+import {Checkbox} from '../../components/ui/controls'
+import {WorkspaceCommand as IconButton} from '../../components/patterns/workspace'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { numberDraft } from '../../components/ui/decimal'
 import { Input } from '../../components/ui/input'
 import { Button } from '../../components/ui/controls'
-import { Field, Modes, Photo, Steps, num, useDraft, usePhoto } from '../../components/patterns/photo'
+import { Field, Photo, Steps, num, useDraft, usePhoto } from '../../components/patterns/photo'
 import { advance, nearestAperture, stopsToLight, validAdjustment, type Adjustment } from '../../shared/photo'
 import { combine } from './math'
 type Light = { name: string; n: string; on: boolean; adjustment?: Adjustment }
@@ -62,13 +64,7 @@ export default function Page() {
           setStep(3)
         },
       }}
-      modes={
-        <Modes
-          labels={[tr('Combine lights', '合计光量'), tr('Missing light', '反求单灯')]}
-          index={d.mode}
-          change={(mode) => update({ mode })}
-        />
-      }
+      modes={{index:d.mode,change:mode=>update({mode})}}
       label={d.mode ? tr('Required reading', '所需单灯读数') : tr('Combined reading', '合计测光值')}
       value={r ? `f/${fmt(r.value)}` : undefined}
       copy={r ? f(r.value) : undefined}
@@ -102,9 +98,7 @@ export default function Page() {
           <div key={i} role="group" aria-label={id} className="min-w-0 py-1">
             <div className="flex items-center">
               <label className="grid size-11 shrink-0 place-items-center">
-                <input
-                  type="checkbox"
-                  className="size-5"
+                <Checkbox
                   checked={l.on}
                   aria-label={`${tr('Enable', '启用')} ${id}`}
                   onChange={() => edit({ on: !l.on })}
@@ -116,14 +110,9 @@ export default function Page() {
                 onChange={(e) => edit({ name: e.target.value })}
               />
               {share !== undefined && <span className="text-sm">{fmt(share * 100, 1)}%</span>}
-              <button
-                className="grid size-11 shrink-0 place-items-center"
-                title={remove}
-                aria-label={remove}
+              <IconButton icon={Trash2} label={remove}
                 onClick={() => update({ lights: d.lights.filter((_, j) => i !== j) })}
-              >
-                <Trash2 size={18} />
-              </button>
+              />
             </div>
             <Field
               label={tr('Reading', '测光值')}

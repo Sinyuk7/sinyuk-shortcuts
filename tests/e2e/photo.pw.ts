@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import {catalog} from '../catalog'
 test.describe('field feedback', () => {
   test.use({ viewport: { width: 320, height: 640 } })
   test('domain errors describe the field and clear immediately', async ({page}) => {
@@ -167,7 +168,8 @@ test('light list and invalid stored record', async ({ page }) => {
 for (const locale of ['en', 'zh-Hans'])
   test(`compact photo modes ${locale}`, async ({ page }) => {
     await page.addInitScript((lang) => localStorage.setItem('sinyuk.language', lang), locale)
-    for (const id of ['exposure', 'light-summation', 'color-temperature', 'light-falloff']) {
+    await page.goto('/')
+    for (const {id} of (await catalog(page)).filter(tool=>tool.help && tool.modes.length)) {
       await page.goto(`/tools/${id}`)
       await page.locator('output').waitFor()
       for (const mode of await page.locator('.instrument .modes button').all()) {

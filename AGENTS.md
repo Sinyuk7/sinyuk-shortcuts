@@ -11,8 +11,12 @@
 
 ## Frontend design
 
+- Register each lazy tool once. Choose `layout: 'form' | 'meter' | 'visual'` and declare ordered, localized `modes` in the registry. Never add a tool route, header, back link, viewport, scroll root, size override or per-mode layout. AppScaffold and ToolScaffold own these. Visual toolbar actions are data only.
+- Use `components/ui` and `components/patterns` public controls. Pass `Photo` an index and change callback; use `ModeSelector` for other tool modes. Do not import router, React Aria, shell internals or private controls in features. No raw controls, global CSS, `:has()`, token overrides, inline shell styles or lint suppression. Scope domain CSS to local classes under the feature directory.
+- Keep `tests/architecture.test.ts` negative fixtures and the registry-driven `tests/e2e/scaffold.pw.ts` checks green. Do not special-case a tool, weaken assertions or regenerate visual references to pass CI. Extend a shared pattern and gallery before adding a control variant.
+
 - Before UI work read [design system](docs/design-system.md) and [patterns](docs/ui-patterns.md). Reuse tokens, controls and patterns. No parallel UI systems.
 - Start from the task. Use Library for finding a tool, Instrument for adjusting live values and Visual Tool for working on an image. Keep the result or image prominent and common controls directly accessible. Extra room alone does not justify another pane.
-- Choose the shell and a [layout pattern](docs/ui-patterns.md) before adding UI. Keep route history in the shell, use Segments for peer modes and AdaptivePanel for modal tasks. Document exceptions with a concrete interaction need. Check content width separately from pointer capability.
+- Choose a [layout pattern](docs/ui-patterns.md) before adding UI. Keep route history in the shell and use AdaptivePanel for modal tasks. Document exceptions with a concrete interaction need. Check content width separately from pointer capability.
 - For shared changes include a resize test that preserves draft or selection, keyboard dismissal and focus return for overlays, and both languages and appearances. Update the gallery for new shared states.
 - Run `pnpm test:ui` for UI changes. Review shared UI once with `pnpm test:visual` (three examples). Use `pnpm test:review --tool <id>` for a new layout or a tool-specific risk. Sample one tool per changed pattern. Reusing an unchanged layout needs no extra captures. Keep screenshots temporary and do not create baselines. Ask for design review only when a new interaction or an exception needs a product decision.

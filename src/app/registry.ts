@@ -1,4 +1,5 @@
 import type { Localized } from '../i18n/locale'
+import type { ModeLabels } from '../components/ui/modes'
 import { messages } from '../i18n/messages'
 import { metadata } from '../features/hello-world/metadata'
 import { demos } from '../features/mock/metadata'
@@ -35,7 +36,8 @@ export interface Tool {
   accent?: string
   demo?: boolean
   help?: Localized<() => Promise<string>>
-  workspace?: boolean
+  readonly layout: 'form' | 'meter' | 'visual'
+  readonly modes?: ModeLabels
   Page: LazyExoticComponent<ComponentType>
 }
 export const toolPath = ({ id }: Tool) => `/tools/${id}`
@@ -50,6 +52,7 @@ function help(id: string) {
 export const tools: Tool[] = [
   {
     id: 'hello-world',
+    layout: 'form',
     ...metadata,
     category: 'Utilities',
     icon: Hand,
@@ -58,6 +61,12 @@ export const tools: Tool[] = [
   },
   {
     id: 'exposure',
+    modes: [
+      { en: 'Adjust', 'zh-Hans': '调档' },
+      { en: 'Difference', 'zh-Hans': '档位差' },
+      { en: 'Equivalent', 'zh-Hans': '等效曝光' },
+    ],
+    layout: 'form',
     category: 'Photography',
     icon: SunMoon,
     accent: 'orange',
@@ -72,6 +81,11 @@ export const tools: Tool[] = [
   },
   {
     id: 'light-summation',
+    modes: [
+      { en: 'Combine lights', 'zh-Hans': '合计光量' },
+      { en: 'Missing light', 'zh-Hans': '反求单灯' },
+    ],
+    layout: 'meter',
     category: 'Photography',
     icon: LampDesk,
     accent: 'teal',
@@ -86,6 +100,11 @@ export const tools: Tool[] = [
   },
   {
     id: 'light-falloff',
+    modes: [
+      { en: 'Distance change', 'zh-Hans': '距离变化' },
+      { en: 'Target falloff', 'zh-Hans': '目标衰减' },
+    ],
+    layout: 'meter',
     category: 'Photography',
     icon: MoveHorizontal,
     accent: 'indigo',
@@ -100,6 +119,11 @@ export const tools: Tool[] = [
   },
   {
     id: 'color-temperature',
+    modes: [
+      { en: 'Conversion', 'zh-Hans': '换算' },
+      { en: 'Correction', 'zh-Hans': '校正' },
+    ],
+    layout: 'meter',
     category: 'Photography',
     icon: Thermometer,
     accent: 'pink',
@@ -114,15 +138,20 @@ export const tools: Tool[] = [
   },
   {
     id: 'false-color',
+    modes: [
+      { en: 'Classic', 'zh-Hans': '经典' },
+      { en: 'Luminance', 'zh-Hans': '明度' },
+    ],
     ...falseColor,
     category: 'Photography',
     icon: Blend,
     accent: 'teal',
-    workspace: true,
+    layout: 'visual',
     Page: lazy(() => import('../features/false-color/Page')),
   },
   {
     id: 'aperture',
+    layout: 'form',
     ...demos.aperture,
     category: 'Photography',
     icon: Aperture,
@@ -132,6 +161,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'sunlight',
+    layout: 'form',
     ...demos.sunlight,
     category: 'Photography',
     icon: SunMedium,
@@ -141,6 +171,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'palette',
+    layout: 'form',
     ...demos.palette,
     category: 'Design',
     icon: SwatchBook,
@@ -150,6 +181,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'ratio',
+    layout: 'form',
     ...demos.ratio,
     category: 'Design',
     icon: Ratio,
@@ -159,6 +191,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'timer',
+    layout: 'form',
     ...demos.timer,
     category: 'Utilities',
     icon: Clock3,
@@ -168,6 +201,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'units',
+    layout: 'form',
     ...demos.units,
     category: 'Utilities',
     icon: Calculator,

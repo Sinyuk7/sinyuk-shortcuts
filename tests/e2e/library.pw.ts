@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { catalog, loadedBody } from '../catalog'
 
 test('library, filtering, persistent count and appearance', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 })
@@ -38,20 +39,19 @@ test('converter clears stale output and preview responds', async ({ page }) => {
 })
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`accessibility ${colorScheme}`, async ({ page }) => {
+    test.setTimeout(90000)
     await page.emulateMedia({ colorScheme })
+    await page.goto('/')
+    const tools = await catalog(page)
     for (const [path, selector] of [
       ['/', '.tiles'],
       ['/settings', 'fieldset'],
-      ['/tools/hello-world', 'output'],
       ['/dev/design-system', '.preview'],
-      ['/tools/exposure', 'output'],
-      ['/tools/light-summation', 'output'],
-      ['/tools/light-falloff', 'output'],
-      ['/tools/color-temperature', 'output'],
-      ['/tools/false-color', '.fc-empty'],
+      ...tools.map((tool) => [tool.path, loadedBody] as const),
     ] as const) {
       await page.goto(path)
       await page.locator(selector).first().waitFor()
+      await expect(page.locator('[data-loading]')).toHaveCount(0)
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect
         .soft(

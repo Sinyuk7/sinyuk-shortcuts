@@ -21,8 +21,3 @@
   font-size: var(--detail);
   border: 0;
 }
-.kelvin-presets button[aria-pressed='true'] {
-  background: var(--selected);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-}

@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react'
+import { Disclosure, FormSection, Slider } from '../../components/ui/controls'
 import { ApertureField } from './ApertureField'
 import { exposureStudy } from '../../dev/study'
-if (import.meta.env.DEV) void import('../../dev/study.css')
 import {
   Choice,
   Steps,
   Field,
-  Modes,
   Photo,
   num,
   useDraft,
@@ -78,7 +77,7 @@ function ExposureScale({
     : 0
   const outside = Number.isFinite(value) && Math.abs(value) > 3
   return (
-    <div className="ev-scale" data-outside={outside || undefined}>
+    <div className="ev-scale" data-scale="ev" data-outside={outside || undefined}>
       <div className="ev-ticks" aria-hidden="true">
         {Array.from({ length: 2 * limit + 1 }, (_, i) => {
           const tick = i - limit
@@ -90,8 +89,7 @@ function ExposureScale({
           )
         })}
       </div>
-      <input
-        type="range"
+      <Slider
         min={-limit}
         max={limit}
         step={1}
@@ -116,13 +114,7 @@ export default function Page() {
       defaults,
       valid,
     )
-  const modes = (
-    <Modes
-      labels={[tr('Adjust', '调档'), tr('Difference', '档位差'), tr('Equivalent', '等效曝光')]}
-      index={d.mode}
-      change={(mode) => update({ mode })}
-    />
-  )
+  const modes = { index: d.mode, change: (mode: number) => update({ mode }) }
   const read = d.standard ? standard : num
   const type = (
     <Choice
@@ -154,7 +146,6 @@ export default function Page() {
     }
     return (
       <Photo
-        single
         modes={modes}
         actions={actions}
         label={tr('Meter reading', '测光读数')}
@@ -263,15 +254,14 @@ export default function Page() {
         ) : (
           <>
             {type}
-            <details>
-              <summary>{tr('Why do the ratios differ?', '为什么光比不同？')}</summary>
+            <Disclosure label={tr('Why do the ratios differ?', '为什么光比不同？')}>
               <p>
                 {tr(
                   'Exact F uses the entered decimal. Standard uses the ideal stop value, so f/5.6 counts as f/5.657.',
                   '精确 F 值按输入的小数计算。标准档位按理想值计算，例如 f/5.6 对应约 f/5.657。',
                 )}
               </p>
-            </details>
+            </Disclosure>
             {aperture('A', 'a')}
             {aperture('B', 'b')}
           </>
@@ -328,8 +318,7 @@ export default function Page() {
       {[false, true].map((target) => {
         const prefix = target ? tr('Target', '目标') : tr('Original', '原始')
         return (
-          <fieldset key={prefix} className="grid min-w-0">
-            <legend className="py-1">{prefix}</legend>
+          <FormSection key={prefix} label={prefix}>
             {(!target || solve !== 'n') && aperture(labels[0]!, target ? 'newN' : 'n')}
             {(!target || solve !== 't') && (
               <Field
@@ -358,11 +347,10 @@ export default function Page() {
                 change={(iso) => update(target ? { newIso: iso } : { iso })}
               />
             )}
-          </fieldset>
+          </FormSection>
         )
       })}
-      <details>
-        <summary>{`ND · ${d.nd} → ${d.newNd} EV`}</summary>
+      <Disclosure label={`ND · ${d.nd} → ${d.newNd} EV`}>
         <Field
           nonnegative
           label={tr('Original ND', '原始 ND')}
@@ -379,7 +367,7 @@ export default function Page() {
           value={d.newNd}
           change={(newNd) => update({ newNd })}
         />
-      </details>
+      </Disclosure>
     </Photo>
   )
 }

@@ -5,7 +5,7 @@
   font-weight: 600;
   margin-bottom: var(--space-1);
 }
-.parameters > .ev-scale {
+.ev-scale[data-scale] {
   border: 0;
   position: relative;
   height: calc(var(--target) + var(--space-5));
@@ -63,22 +63,13 @@
   background: var(--background);
   border-color: var(--accent);
 }
-.meter-layout.single .reading:first-child .dial {
-  gap: var(--space-2);
-}
-.meter-layout.single .reading:first-child .dial span {
-  font-size: var(--detail);
-  margin-right: var(--space-1);
-}
-.aperture-field,
-.aperture-standard {
+.aperture-field {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
 }
-.aperture-field .reading,
-.aperture-standard {
+.aperture-field .reading {
   flex: 1;
 }
 .aperture-field .dial:before {
@@ -90,32 +81,8 @@
   max-width: 6rem;
   text-align: left;
 }
-.aperture-standard {
-  font-size: var(--detail);
-  color: var(--text-secondary);
-}
-.aperture-standard strong {
-  margin-left: auto;
-  color: var(--accent);
-  font-size: var(--section);
-}
 .aperture-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-}
-.aperture-options button {
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: var(--body);
-  font-variant-numeric: tabular-nums;
-}
-.aperture-options button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-.aperture-more {
-  margin-top: var(--space-2);
-  width: 100%;
 }

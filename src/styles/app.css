@@ -510,26 +510,35 @@ dd {
   text-decoration: underline;
 }
 
-/* Keep navigation, heading and body on the same reading axis. */
-:is(.settings-main, .tool-main) {
-  --content-width: var(--form-width);
+/* Navigation never measures the lazy tool or its current mode. */
+.settings-main {
+  --navigation-width: var(--form-width);
 }
-.tool-main:has(.workspace) {
-  --content-width: var(--library-width);
+.tool-main {
+  --navigation-width: var(--meter-width);
 }
-.tool-main:has(.meter-layout:not(.single)) {
-  --content-width: var(--meter-width);
+html:has(> body > #root > main.tool-main) {
+  scrollbar-gutter: stable;
 }
 :is(.settings-main, .tool-main) > :is(div, header) {
-  max-width: var(--content-width);
+  max-width: var(--navigation-width);
   margin-inline: auto;
 }
 :is(.settings-main, .tool-main) > .back {
-  margin-inline-start: max(0px, (100% - var(--content-width)) / 2);
+  margin-inline-start: max(0px, (100% - var(--navigation-width)) / 2);
   margin-bottom: var(--space-2);
 }
-.tool-main header {
+.tool-main [data-tool] > header {
+  min-height: var(--target);
   margin-bottom: var(--space-5);
+}
+.tool-main [data-layout='form'] > .tool-body {
+  max-width: var(--form-width);
+  margin-inline: auto;
+}
+.tool-body {
+  min-width: 0;
+  container: content / inline-size;
 }
 .tool-main header h1 {
   overflow-wrap: anywhere;
@@ -556,9 +565,9 @@ dd {
 }
 
 /* Visual tools keep the library one back action away. */
-#root:has(> .workspace-main) {
+#root:has(> main.workspace-main) {
   display: block;
 }
-#root:has(> .workspace-main) > .sidebar {
+#root:has(> main.workspace-main) > .sidebar {
   display: none;
 }

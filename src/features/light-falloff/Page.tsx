@@ -1,4 +1,4 @@
-import { Field, Modes, Photo, num, useDraft, usePhoto } from '../../components/patterns/photo'
+import { Field, Photo, num, useDraft, usePhoto } from '../../components/patterns/photo'
 import { distance, falloff } from './math'
 const defaults = { mode: 0, start: '2', end: '4', n: '8', ev: '-1' }
 const meters = ['1', '1.5', '2', '3', '4', '4.5', '5', '6', '8']
@@ -10,13 +10,7 @@ export default function Page() {
   return (
     <Photo
       actions={actions}
-      modes={
-        <Modes
-          labels={[tr('Distance change', '距离变化'), tr('Target falloff', '目标衰减')]}
-          index={d.mode}
-          change={(mode) => update({ mode })}
-        />
-      }
+      modes={{index:d.mode,change:mode=>update({mode})}}
       label={d.mode ? tr('New distance', '新距离') : tr('Light change', '光量变化')}
       secondary={
         !d.mode && r

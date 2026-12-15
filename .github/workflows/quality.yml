@@ -15,10 +15,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test:run
+      - name: Unit and architecture contracts including negative fixtures
+        run: pnpm test:run
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps webkit chromium
-      - run: pnpm exec playwright test
+      - name: Registry, mode invariance, interaction and accessibility
+        run: pnpm test:ui
+      - name: Compare approved visuals or collect candidates
+        run: pnpm test:visual
+      - name: Offline production smoke test
+        run: node tests/e2e/offline-language.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

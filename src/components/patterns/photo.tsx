@@ -1,9 +1,11 @@
+import { Command, Select, FormRow } from '../ui/controls'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Copy, RotateCcw } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { readDraft, saveDraft } from '../../platform/storage'
 import { copyText } from '../../platform/clipboard'
-import { Button, KeyValueRow, ResultDisplay, Segments } from '../ui/controls'
+import { Button, KeyValueRow, ResultDisplay } from '../ui/controls'
+import { ModeSelector, type ModeSelection } from '../ui/modes'
 import { NumericInput } from '../ui/numeric-input'
 import { decimal, numberDraft } from '../ui/decimal'
 import { Calculator } from './pages'
@@ -47,26 +49,6 @@ export function useDraft<T extends object>(id: string, defaults: T, valid: (draf
       },
     },
   }
-}
-export function Modes({
-  labels,
-  index,
-  change,
-}: {
-  labels: string[]
-  index: number
-  change: (i: number) => void
-}) {
-  const { tr } = usePhoto()
-  return (
-    <Segments label={tr('Mode', '模式')}>
-      {labels.map((text, i) => (
-        <button key={i} aria-pressed={index === i} onClick={() => change(i)}>
-          {text}
-        </button>
-      ))}
-    </Segments>
-  )
 }
 export function Field({
   label,
@@ -133,9 +115,9 @@ export function Steps({ index, change }: { index: number; change: (i: number) =>
     <div className="increments" role="group" aria-label={tr('Step', '步长')}>
       <span>{tr('Step', '步长')}</span>
       {['1', '½', '⅓', '0.1'].map((x, i) => (
-        <button key={x} aria-pressed={index === i} onClick={() => change(i)}>
+        <Command key={x} aria-pressed={index === i} onClick={() => change(i)}>
           {x}
-        </button>
+        </Command>
       ))}
       <span>{'EV'}</span>
     </div>
@@ -153,16 +135,15 @@ export function Choice({
   change: (i: number) => void
 }) {
   return (
-    <label className="number-field">
-      {label}
-      <select value={index} onChange={(e) => change(Number(e.target.value))}>
+    <FormRow label={label}>
+      <Select value={index} onChange={(e) => change(Number(e.target.value))}>
         {items.map((x, i) => (
           <option key={i} value={i}>
             {x}
           </option>
         ))}
-      </select>
-    </label>
+      </Select>
+    </FormRow>
   )
 }
 function Actions({ value, reset }: { value?: string; reset: () => void }) {
@@ -196,7 +177,6 @@ function Actions({ value, reset }: { value?: string; reset: () => void }) {
   )
 }
 export function Photo({
-  single = false,
   secondary,
   copy,
   modes,
@@ -208,8 +188,7 @@ export function Photo({
   notice,
   hint,
 }: {
-  single?: boolean
-  modes: ReactNode
+  modes: ModeSelection
   secondary?: ReactNode
   copy?: string
   label: string
@@ -233,13 +212,15 @@ export function Photo({
     }
   }, [])
   return (
-    <div className={single ? 'meter-layout single' : 'meter-layout'}>
+    <div className="meter-layout" data-mode-index={modes.index}>
       <Calculator instrument>
         <div className="compact-result" aria-hidden="true" hidden={!pastResult}>
           <span>{label}</span>
           <strong>{value ?? '–'}</strong>
         </div>
-        <div className="instrument-heading">{modes}</div>
+        <div className="instrument-heading">
+          <ModeSelector {...modes} />
+        </div>
         <div className="parameters">{children}</div>
         <div className="meter-summary">
           <ResultDisplay

@@ -26,21 +26,21 @@ main[data-study] {
   & header .help-open {
     grid-area: 1/3;
   }
-  & .single .instrument {
+  & .meter-layout[data-mode-index="0"] .instrument {
     gap: 12px;
     grid-template-areas: 'mode mode' 'result result' 'start start' 'adjust adjust' 'scale scale' 'step step' 'actions actions';
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  & .single .instrument-heading {
+  & .meter-layout[data-mode-index="0"] .instrument-heading {
     grid-area: mode;
   }
-  & .single .modes {
+  & .meter-layout[data-mode-index="0"] .modes {
     padding: 0;
     background: transparent;
     position: relative;
     isolation: isolate;
   }
-  & .single .modes:before {
+  & .meter-layout[data-mode-index="0"] .modes:before {
     content: '';
     position: absolute;
     inset: 4px 0;
@@ -48,32 +48,32 @@ main[data-study] {
     border-radius: var(--radius-md);
     z-index: -1;
   }
-  & .single .modes button:before {
+  & .meter-layout[data-mode-index="0"] .modes button:before {
     inset: 7px 3px;
   }
-  & .single .parameters {
+  & .meter-layout[data-mode-index="0"] .parameters {
     display: contents;
   }
-  & .single .parameters > * {
+  & .meter-layout[data-mode-index="0"] .parameters > * {
     border: 0;
   }
-  & .single .result {
+  & .meter-layout[data-mode-index="0"] .result {
     grid-area: result;
     align-self: center;
     min-height: 0;
   }
-  & .single .result output:not(.long-value) {
+  & .meter-layout[data-mode-index="0"] .result output:not(.long-value) {
     font-size: clamp(48px, 16cqi, 76px);
   }
-  & .single .ev-light {
+  & .meter-layout[data-mode-index="0"] .ev-light {
     font-size: 16px;
     color: var(--text-secondary);
     font-weight: 500;
   }
-  & .single .secondary details {
+  & .meter-layout[data-mode-index="0"] .secondary details {
     font-size: 13px;
   }
-  & .single summary {
+  & .meter-layout[data-mode-index="0"] summary {
     line-height: 44px;
   }
   & .study-start {
@@ -103,49 +103,49 @@ main[data-study] {
     margin: 0;
     font-size: 32px;
   }
-  & .single .parameters > .reading {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading {
     grid-area: adjust;
     display: grid;
     gap: 0;
     text-align: center;
     justify-content: stretch;
   }
-  & .single .parameters > .reading .dial {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial {
     justify-content: space-between;
     position: relative;
   }
-  & .single .parameters > .reading input {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading input {
     font-size: 38px;
     height: 54px;
     max-width: 60%;
     margin: auto;
   }
-  & .single .parameters > .reading input.wide-draft {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading input.wide-draft {
     font-size: 18px;
   }
-  & .single .parameters > .reading .dial span {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial span {
     position: absolute;
     right: 18%;
     font-size: 14px;
     pointer-events: none;
   }
-  & .single .parameters > .reading .dial:has(.wide-draft) span {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial:has(.wide-draft) span {
     position: static;
   }
-  & .single .dial button {
+  & .meter-layout[data-mode-index="0"] .dial button {
     flex: none;
   }
-  & .single .ev-scale {
+  & .meter-layout[data-mode-index="0"] .ev-scale {
     grid-area: scale;
   }
-  & .single .increments {
+  & .meter-layout[data-mode-index="0"] .increments {
     grid-area: step;
   }
-  & .single .increments button {
+  & .meter-layout[data-mode-index="0"] .increments button {
     background: transparent;
     position: relative;
   }
-  & .single .increments button[aria-pressed='true']:before {
+  & .meter-layout[data-mode-index="0"] .increments button[aria-pressed='true']:before {
     content: '';
     position: absolute;
     inset: 6px 1px;
@@ -153,19 +153,19 @@ main[data-study] {
     background: var(--selected);
     z-index: -1;
   }
-  & .single .instrument-actions {
+  & .meter-layout[data-mode-index="0"] .instrument-actions {
     grid-area: actions;
   }
-  & .single .meter-summary > p {
+  & .meter-layout[data-mode-index="0"] .meter-summary > p {
     grid-column: 1/-1;
     text-align: center;
   }
-  & .single .compact-result {
+  & .meter-layout[data-mode-index="0"] .compact-result {
     grid-area: mode;
   }
 }
 main[data-study='B'] {
-  & .single .instrument {
+  & .meter-layout[data-mode-index="0"] .instrument {
     grid-template-areas: 'mode mode' 'start result' 'adjust adjust' 'scale scale' 'step step' 'actions actions';
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
@@ -193,29 +193,29 @@ main[data-study='B'] {
   & .study-start .dial input:not(.wide-draft) {
     font-size: clamp(26px, 8cqi, 44px);
   }
-  & .single .result output:not(.long-value) {
+  & .meter-layout[data-mode-index="0"] .result output:not(.long-value) {
     font-size: clamp(30px, 9cqi, 52px);
   }
-  & .single .parameters > .reading {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading {
     border-top: 1px solid var(--separator);
     padding-top: 20px;
   }
-  & .single .parameters > .reading input:not(.wide-draft) {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading input:not(.wide-draft) {
     font-size: 44px;
     height: 64px;
   }
 }
 main[data-study='C'] {
-  & .single .instrument {
+  & .meter-layout[data-mode-index="0"] .instrument {
     grid-template-areas: 'mode mode' 'result result' 'start adjust' 'scale scale' 'step step' 'actions actions';
   }
-  & .single .result,
-  & .single .parameters > .reading {
+  & .meter-layout[data-mode-index="0"] .result,
+  & .meter-layout[data-mode-index="0"] .parameters > .reading {
     background: var(--surface);
     border-radius: var(--radius);
     padding: 12px;
   }
-  & .single .parameters > .reading {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading {
     align-content: center;
   }
   & .study-start {
@@ -225,19 +225,19 @@ main[data-study='C'] {
   & .study-start .number-field:last-child {
     font-size: 0;
   }
-  & .single .parameters > .reading .dial {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial {
     display: grid;
     grid-template-columns: 1fr 1fr;
     justify-items: center;
   }
-  & .single .parameters > .reading .dial input {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial input {
     grid-area: 1/1/2/3;
     max-width: 100%;
   }
-  & .single .parameters > .reading .dial span {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial span {
     display: none;
   }
-  & .single .parameters > .reading button {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading button {
     background: var(--surface-elevated);
   }
 }
@@ -255,16 +255,16 @@ main[data-study] {
     color: var(--text-secondary);
     margin-right: 3px;
   }
-  & .single .parameters > .reading .dial:not(:has(.wide-draft)) span {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial:not(:has(.wide-draft)) span {
     right: calc(50% - 68px);
   }
-  & .single .parameters > .reading .dial:has(.wide-draft) input {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading .dial:has(.wide-draft) input {
     min-width: 0;
   }
-  & .single .parameters > .reading label {
+  & .meter-layout[data-mode-index="0"] .parameters > .reading label {
     font-weight: 550;
   }
-  & .single .increments button[aria-pressed='true'] {
+  & .meter-layout[data-mode-index="0"] .increments button[aria-pressed='true'] {
     isolation: isolate;
   }
   & .study-start .dial input.wide-draft {
@@ -274,14 +274,14 @@ main[data-study] {
     min-width: 0;
   }
 }
-main[data-study='C'] .single .parameters > .reading label:after {
+main[data-study='C'] .meter-layout[data-mode-index="0"] .parameters > .reading label:after {
   content: ' · EV';
 }
 @media (min-width: 1200px) {
   main[data-study] {
     padding-top: 32px;
   }
-  main[data-study] .single .instrument {
+  main[data-study] .meter-layout[data-mode-index="0"] .instrument {
     gap: 20px;
   }
 }
@@ -313,7 +313,7 @@ main[data-study] .study-start .aperture-field {
   }
 }
 main[data-study='B'] {
-  & .single .instrument {
+  & .meter-layout[data-mode-index="0"] .instrument {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 24px;
   }
@@ -338,16 +338,16 @@ main[data-study='B'] {
   & .study-start .aperture-field .dial:before {
     display: none;
   }
-  & .single .result {
+  & .meter-layout[data-mode-index="0"] .result {
     padding: 0;
     align-self: start;
   }
-  & .single .result > span {
+  & .meter-layout[data-mode-index="0"] .result > span {
     display: block;
     line-height: 44px;
   }
   & .study-start .aperture-field .dial input,
-  & .single .result output:not(.long-value),
+  & .meter-layout[data-mode-index="0"] .result output:not(.long-value),
   & .aperture-standard strong {
     font-size: clamp(28px, 7.5cqi, 44px);
     font-weight: 600;
