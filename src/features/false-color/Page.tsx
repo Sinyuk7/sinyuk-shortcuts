@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import {
   WorkspaceHeader,
+  WorkspaceSettingsLink,
   WorkspaceCommand,
   AdaptivePanel,
 } from '../../components/patterns/workspace'
@@ -507,6 +508,7 @@ export default function Page() {
                   showLabel
                   onClick={() => setPanel('settings')}
                 />
+                <WorkspaceSettingsLink onClose={close}/>
               </div>
               {caption && <p className="fc-caption">{caption}</p>}
             </>

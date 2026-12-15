@@ -70,3 +70,52 @@
   font-size: var(--detail);
   margin-right: var(--space-1);
 }
+.aperture-field,
+.aperture-standard {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.aperture-field .reading,
+.aperture-standard {
+  flex: 1;
+}
+.aperture-field .dial:before {
+  content: 'f/';
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+.aperture-field .dial input {
+  max-width: 6rem;
+  text-align: left;
+}
+.aperture-standard {
+  font-size: var(--detail);
+  color: var(--text-secondary);
+}
+.aperture-standard strong {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: var(--section);
+}
+.aperture-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.aperture-options button {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.aperture-options button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.aperture-more {
+  margin-top: var(--space-2);
+  width: 100%;
+}

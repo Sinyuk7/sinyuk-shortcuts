@@ -1,5 +1,5 @@
 import { useLayoutEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
-import { ChevronLeft, X, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, Settings, X, type LucideIcon } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import './workspace.css'
@@ -21,6 +21,22 @@ export function WorkspaceHeader({ title, children }: { title: string; children?:
       <h1>{title}</h1>
       <div className="workspace-heading-actions">{children}</div>
     </header>
+  )
+}
+
+export function WorkspaceSettingsLink({ onClose }: { onClose: () => void }) {
+  const { pathname, state } = useLocation()
+  const { locale } = useLanguage()
+  return (
+    <Link
+      className="workspace-command"
+      to="/settings"
+      state={{ from: pathname, category: state?.category }}
+      onClick={onClose}
+    >
+      <Settings aria-hidden="true" />
+      {locale === 'en' ? 'App settings' : '应用设置'}
+    </Link>
   )
 }
 

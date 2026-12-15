@@ -1,3 +1,4 @@
+import { exposureStudy } from '../dev/study'
 import { useLanguage } from '../i18n/LanguageProvider'
 import { Preferences } from './Preferences'
 import { Library, Sidebar } from './Library'
@@ -140,6 +141,7 @@ export default function App() {
         clear={() => setQuery('')}
       />
       <main
+        data-study={import.meta.env.DEV ? exposureStudy() : undefined}
         tabIndex={-1}
         className={
           settings

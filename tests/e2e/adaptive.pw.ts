@@ -93,6 +93,14 @@ test('image controls and anchored commands adapt without replacing the canvas', 
     .toBe(874)
   await page.keyboard.press('Escape')
   await expect(more).toBeFocused()
+  await more.click()
+  await page.getByRole('link', { name: 'App settings' }).click()
+  await page.getByText('简体中文', { exact: true }).click()
+  await page.locator('.back').click()
+  await expect(page.getByRole('combobox', { name: '间隔' })).toHaveValue('15')
+  await page.setViewportSize({ width: 568, height: 320 })
+  expect((await page.locator('.image-stage').boundingBox())!.height).toBeGreaterThan(200)
+  await expect(page.getByRole('checkbox', { name: '等明度线' })).toBeInViewport()
   expect(await canvas!.isVisible()).toBe(true)
 })
 
@@ -121,4 +129,30 @@ test('exposure scale follows step choice without limiting typed EV', async ({ pa
   await expect(ev).toHaveValue('4.35')
   await page.reload()
   await expect(ev).toHaveValue('4.35')
+})
+
+test('conversion keeps the aperture size stable and offers common presets first', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto('/tools/exposure?study=B')
+  const field = page.getByRole('textbox', { name: 'Initial aperture' })
+  const size = await field.evaluate((el) => getComputedStyle(el).fontSize)
+  for (const value of ['8', '1.6', '11.31']) {
+    await field.fill(value)
+    await expect(field).toHaveCSS('font-size', size)
+    await field.blur()
+    await expect(field).toHaveCSS('font-size', size)
+  }
+  await expect(page.locator('output')).toHaveCSS('font-size', size)
+  await expect(page.getByText('Precision', { exact: true })).toHaveCount(0)
+  const trigger = page.getByRole('button', { name: /Initial aperture.*Presets/ })
+  await trigger.tap()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('f/64', { exact: true })).toHaveCount(0)
+  await dialog.getByText(/All stops/).tap()
+  await expect(dialog.getByText('f/64', { exact: true })).toBeVisible()
+  await dialog.getByText('f/8', { exact: true }).tap()
+  await expect(field).toHaveValue('8')
+  await expect(trigger).toBeFocused()
 })

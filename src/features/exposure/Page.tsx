@@ -1,3 +1,7 @@
+import type { CSSProperties } from 'react'
+import { ApertureField } from './ApertureField'
+import { exposureStudy } from '../../dev/study'
+if (import.meta.env.DEV) void import('../../dev/study.css')
 import {
   Choice,
   Steps,
@@ -105,8 +109,13 @@ function ExposureScale({
 }
 
 export default function Page() {
+  const study = import.meta.env.DEV && exposureStudy()
   const { tr, fmt, signed, f, nearest } = usePhoto(),
-    { d, update, actions } = useDraft<Draft>('exposure', defaults, valid)
+    { d, update, actions } = useDraft<Draft>(
+      study ? 'exposure-preview' : 'exposure',
+      defaults,
+      valid,
+    )
   const modes = (
     <Modes
       labels={[tr('Adjust', '调档'), tr('Difference', '档位差'), tr('Equivalent', '等效曝光')]}
@@ -128,16 +137,7 @@ export default function Page() {
   )
   function aperture(label: string, key: 'a' | 'b' | 'n' | 'newN') {
     const change = (x: string) => update({ [key]: x })
-    return d.standard ? (
-      <Choice
-        label={label}
-        items={apertures.map((x) => `f/${x}`)}
-        index={apertures.indexOf(d[key])}
-        change={(i) => change(apertures[i]!)}
-      />
-    ) : (
-      <Field label={label} value={d[key]} change={change} unit="F" presets={apertures} />
-    )
+    return <ApertureField label={label} value={d[key]} standard={d.standard} change={change} />
   }
   const exact = tr('Exact', '精确值')
   if (d.mode === 0) {
@@ -166,18 +166,38 @@ export default function Page() {
               <strong className="ev-light">
                 {tr('Light', '光量')} ×{fmt(r.light, 3)}
               </strong>
-              <span>
-                {d.standard ? '' : nearest + ' f/' + nearestAperture(r.result) + ' · '}
-                {exact} {f(r.result)}
-              </span>
+              {!study && (
+                <span>
+                  {d.standard ? '' : nearest + ' f/' + nearestAperture(r.result) + ' · '}
+                  {exact} {f(r.result)}
+                </span>
+              )}
             </>
           )
         }
-        hint={tr(
-          'More light raises the meter F value. This is not opening the lens.',
-          '增加灯光光量会提高测光 F 值，不是开大镜头光圈。',
-        )}
+        hint={
+          study
+            ? undefined
+            : tr(
+                'More light raises the meter F value. This is not opening the lens.',
+                '增加灯光光量会提高测光 F 值，不是开大镜头光圈。',
+              )
+        }
       >
+        {study && (
+          <div
+            className="study-start"
+            style={
+              {
+                '--draft-width':
+                  Math.max(1.2, d.a.length + 0.15 - (/[.,]/.test(d.a) ? 0.45 : 0)) + 'ch',
+              } as CSSProperties
+            }
+          >
+            {aperture(tr('Initial aperture', '初始光圈'), 'a')}
+            {type}
+          </div>
+        )}
         <Field
           sign
           label={tr('Light change', '光量变化')}
@@ -189,8 +209,12 @@ export default function Page() {
         />
         <ExposureScale value={num(d.ev)} step={d.step} change={(index) => move(index, true)} />
         <Steps index={d.step} change={(step) => update({ step })} />
-        {aperture(tr('Initial aperture', '初始光圈'), 'a')}
-        {type}
+        {!study && (
+          <>
+            {aperture(tr('Initial aperture', '初始光圈'), 'a')}
+            {type}
+          </>
+        )}
       </Photo>
     )
   }

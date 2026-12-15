@@ -22,6 +22,27 @@ export default function Gallery() {
   return (
     <div className="grid gap-6 [&_h2]:mb-3">
       <section>
+        <h2>
+          {locale === 'en' ? 'Reference screens · Exposure studies' : '参考页面 · 曝光设计探索'}
+        </h2>
+        <nav className="flex flex-wrap gap-2">
+          <a className="action" href="/">
+            {locale === 'en' ? 'Library' : '工具库'}
+          </a>
+          {['A', 'B', 'C'].map((id, i) => (
+            <a key={id} className="action" href={'/tools/exposure?study=' + id}>
+              {id}{' '}
+              {locale === 'en'
+                ? ['Instrument', 'Conversion', 'Modular'][i]
+                : ['仪表', '转换', '模块'][i]}
+            </a>
+          ))}
+          <a className="action" href="/tools/false-color">
+            {locale === 'en' ? 'False Color' : '伪彩明度'}
+          </a>
+        </nav>
+      </section>
+      <section>
         <h2>{m.typography}</h2>
         <div className="flex flex-wrap items-baseline gap-4">
           {['heading', 'title', 'section', 'body', 'detail', 'caption'].map((name) => (
