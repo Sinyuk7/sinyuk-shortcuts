@@ -12,11 +12,25 @@ export function Segments({ label, children }: { label: string; children: ReactNo
   )
 }
 
-export function ResultDisplay({ label, children }: { label: string; children: ReactNode }) {
+export function ResultDisplay({
+  label,
+  children,
+  secondary,
+}: {
+  label: string
+  children: ReactNode
+  secondary?: ReactNode
+}) {
   return (
     <div className="result">
       <span>{label}</span>
-      <output aria-label={label}>{children}</output>
+      <output
+        aria-label={label}
+        className={typeof children === 'string' && children.length > 10 ? 'long-value' : undefined}
+      >
+        {children}
+      </output>
+      {secondary && <div className="secondary">{secondary}</div>}
     </div>
   )
 }

@@ -26,7 +26,8 @@ it('handles invalid or blocked preferences', () => {
   expect(saveLanguage('zh-Hans')).toBe(false)
 })
 it('indexes both languages independently of the display locale', () => {
-  for (const term of ['摄影　ＤｏＦ 镜头', '光圈 photography', '焦距 lens', '景深 focus'])
+  expect(filterTools('光圈 photography').map((t) => t.id)).toEqual(['aperture', 'exposure'])
+  for (const term of ['摄影　ＤｏＦ 镜头', '焦距 lens', '景深 focus'])
     expect(filterTools(term).map((t) => t.id)).toEqual(['aperture'])
   expect(filterTools('色卡 ＲＧＢ', 'Photography')).toEqual([])
   expect(filterTools('色卡 ＲＧＢ')[0]?.id).toBe('palette')

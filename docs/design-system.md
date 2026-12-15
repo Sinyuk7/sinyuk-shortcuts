@@ -14,6 +14,8 @@ Use [one interface language](localization.md) at a time. Preserve native languag
 
 ## Limits
 
+Instrument uses `--numeric-display` (52px) and `--numeric-control` (28px) for tabular values, with smaller compact and long result treatments. Use existing detail, body, separator, target and spacing roles. Reserve accent for direct manipulation and selection. Keep copy and reset secondary. Temperature scales belong to the measured domain, not the theme.
+
 No nested cards, decorative gradients, ornamental badges, oversized hero copy, default pills, heavy shadows, pervasive glass or tool-specific themes. Keep color coding on library tiles; reserve independent palettes for meaningful data such as false color, RGB or temperature. Never tint the image being measured. Keep content opaque and controls quiet.
 
 See the development gallery at `/dev/design-system` and [page patterns](ui-patterns.md). Add examples for new shared states. Check both appearances before changing shared tokens.

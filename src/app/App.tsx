@@ -19,6 +19,7 @@ import { appearances, readAppearance, saveAppearance, type Appearance } from '..
 import { capabilities } from '../platform/capabilities'
 import { categories, filterTools, toolPath, tools, type Tool } from './registry'
 import { Update } from './Update'
+import { Help } from './Help'
 
 const categoryIds = Object.keys(categories) as Category[]
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
@@ -44,11 +45,19 @@ function ToolPage({ tool }: { tool: Tool }) {
   const { locale, t } = useLanguage()
   return (
     <>
-      <PageHeader title={tool.name[locale]} />
+      <PageHeader title={tool.name[locale]}>
+        {tool.help && <Help key={locale} load={tool.help[locale]} title={tool.name[locale]} />}
+      </PageHeader>
       <div data-tool={tool.id} className={tool.demo ? 'center' : undefined}>
         {tool.demo && <tool.icon size={48} className="text-accent" />}
         <Boundary>
-          <Suspense fallback={<p data-loading role="status">{t.loading}</p>}>
+          <Suspense
+            fallback={
+              <p data-loading role="status">
+                {t.loading}
+              </p>
+            }
+          >
             <tool.Page />
           </Suspense>
         </Boundary>

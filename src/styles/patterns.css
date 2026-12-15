@@ -102,3 +102,204 @@
     min-height: 55vh;
   }
 }
+.instrument {
+  container-type: inline-size;
+  padding-block: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+  gap: var(--space-3);
+}
+.instrument .modes {
+  height: auto;
+  font-size: var(--detail);
+}
+.instrument .modes button {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.instrument .result {
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.instrument .result output {
+  font-size: var(--numeric-display);
+  line-height: 1.2;
+  min-height: 3.9rem;
+  display: grid;
+  place-items: center;
+}
+.instrument .result output.long-value {
+  font-size: var(--numeric-control);
+}
+.instrument .secondary {
+  min-height: 1.5em;
+}
+.instrument .result {
+  min-height: calc(3.9rem + 3em + 2 * var(--space-2));
+}
+.instrument fieldset .reading {
+  min-height: var(--target);
+}
+.instrument fieldset legend {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: var(--detail);
+}
+.instrument .dial input[value] {
+  min-width: var(--target);
+}
+.instrument .dial input:focus {
+  background: var(--surface);
+}
+.instrument .dial input.wide-draft {
+  font-size: 1rem;
+}
+.instrument .secondary [role='status'] {
+  color: var(--warning);
+}
+.parameters,
+.metrics {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr);
+}
+.parameters > * + *,
+.metrics {
+  border-top: 1px solid var(--separator);
+}
+.instrument .number-field,
+.metrics > div,
+.reading,
+.increments,
+.instrument-actions,
+.dial,
+.preset {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.instrument .number-field,
+.reading,
+.metrics > div {
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  min-height: var(--target);
+  font-size: var(--detail);
+}
+.instrument select,
+.instrument button,
+.preset {
+  min-height: var(--target);
+  min-width: var(--target);
+}
+.instrument select {
+  max-width: 60%;
+  text-align: right;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.reading {
+  min-height: 56px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.reading label {
+  flex: 1 0 min(6rem, 100%);
+}
+.dial {
+  flex: 1 1 14rem;
+  justify-content: flex-end;
+  color: var(--text-secondary);
+}
+.dial input {
+  width: 100%;
+  max-width: 10rem;
+  text-align: center;
+  padding: 0;
+  font-size: var(--numeric-control);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.dial input[aria-invalid='true'] {
+  outline: 2px solid var(--destructive);
+}
+.dial button,
+.preset {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+}
+.dial button:active,
+.increments [aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--accent);
+}
+.preset {
+  position: relative;
+  color: var(--accent);
+}
+.preset select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  max-width: none;
+}
+.preset:focus-within {
+  outline: 2px solid var(--focus-ring);
+}
+.increments,
+.instrument-actions {
+  justify-content: center;
+  font-size: var(--detail);
+  gap: var(--space-1);
+  border: 0;
+}
+.increments button,
+.instrument-actions .action {
+  background: none;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+}
+.metrics > div {
+  min-height: 36px;
+}
+.metrics dd {
+  text-align: right;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.instrument p {
+  text-align: left;
+  font-size: var(--detail);
+}
+.instrument details summary {
+  cursor: pointer;
+  line-height: var(--target);
+  font-size: var(--detail);
+}
+@container (max-width:21rem) {
+  .instrument .result output {
+    font-size: 2.75rem;
+  }
+  .instrument .result output.long-value {
+    font-size: 1.5rem;
+  }
+  .reading {
+    padding-top: var(--space-1);
+  }
+  .reading .dial {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .instrument-actions .action {
+    padding-inline: var(--space-2);
+  }
+}

@@ -4,6 +4,10 @@ import { metadata } from '../features/hello-world/metadata'
 import { demos } from '../features/mock/metadata'
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
+  SunMoon,
+  LampDesk,
+  Thermometer,
+  MoveHorizontal,
   Aperture,
   Hand,
   SunMedium,
@@ -28,9 +32,18 @@ export interface Tool {
   keywords: string[]
   accent?: string
   demo?: boolean
+  help?: Localized<() => Promise<string>>
   Page: LazyExoticComponent<ComponentType>
 }
 export const toolPath = ({ id }: Tool) => `/tools/${id}`
+const docs = import.meta.glob<string>('../features/*/README*.md', {
+  query: '?raw&help',
+  import: 'default',
+})
+function help(id: string) {
+  const base = `../features/${id}/README`
+  return { en: docs[`${base}.md`]!, 'zh-Hans': docs[`${base}.zh-Hans.md`]! }
+}
 export const tools: Tool[] = [
   {
     id: 'hello-world',
@@ -93,6 +106,62 @@ export const tools: Tool[] = [
     accent: 'indigo',
     demo: true,
     Page: lazy(() => import('../features/mock/Units')),
+  },
+  {
+    id: 'exposure',
+    category: 'Photography',
+    icon: SunMoon,
+    accent: 'orange',
+    name: { en: 'Exposure Calculator', 'zh-Hans': '曝光计算' },
+    description: {
+      en: 'Adjust readings, compare stops and match exposure.',
+      'zh-Hans': '调整测光值、比较档位和计算等效曝光。',
+    },
+    keywords: ['aperture shutter ISO EV ND lighting ratio', '光圈 快门 光比 减光镜'],
+    help: help('exposure'),
+    Page: lazy(() => import('../features/exposure/Page')),
+  },
+  {
+    id: 'light-summation',
+    category: 'Photography',
+    icon: LampDesk,
+    accent: 'teal',
+    name: { en: 'Light Summation', 'zh-Hans': '多灯叠加' },
+    description: {
+      en: 'Combine meter readings or find a missing light.',
+      'zh-Hans': '合计测光值或反求单灯读数。',
+    },
+    keywords: ['flash contribution aperture', '闪光灯 测光 占比'],
+    help: help('light-summation'),
+    Page: lazy(() => import('../features/light-summation/Page')),
+  },
+  {
+    id: 'light-falloff',
+    category: 'Photography',
+    icon: MoveHorizontal,
+    accent: 'indigo',
+    name: { en: 'Light Falloff', 'zh-Hans': '光线衰减' },
+    description: {
+      en: 'Estimate distance, light loss and power compensation.',
+      'zh-Hans': '估算灯距、光量变化和功率补偿。',
+    },
+    keywords: ['inverse square stops', '平方反比 距离 衰减'],
+    help: help('light-falloff'),
+    Page: lazy(() => import('../features/light-falloff/Page')),
+  },
+  {
+    id: 'color-temperature',
+    category: 'Photography',
+    icon: Thermometer,
+    accent: 'pink',
+    name: { en: 'Color Temperature', 'zh-Hans': '色温转换' },
+    description: {
+      en: 'Convert Kelvin and Mired or choose a correction gel.',
+      'zh-Hans': '换算开尔文与迈尔德，查找校色色纸。',
+    },
+    keywords: ['CTO CTB Rosco Cinegel Kelvin Mired', '滤镜 色温纸 校正'],
+    help: help('color-temperature'),
+    Page: lazy(() => import('../features/color-temperature/Page')),
   },
 ]
 function normalize(text: string) {

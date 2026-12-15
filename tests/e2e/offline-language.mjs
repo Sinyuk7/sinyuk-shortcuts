@@ -22,6 +22,20 @@ try {
       await page.reload()
       assert.ok(await page.evaluate(() => !!globalThis.navigator.serviceWorker.controller))
       await context.setOffline(true)
+      for (const colorScheme of ['dark', 'light']) {
+        await page.emulateMedia({ colorScheme })
+        await page.setViewportSize(
+          colorScheme === 'dark' ? { width: 320, height: 568 } : { width: 1280, height: 800 },
+        )
+        for (const id of ['exposure', 'light-summation', 'light-falloff', 'color-temperature']) {
+          await page.goto(`/tools/${id}`)
+          await page.reload()
+          await page.locator('output').waitFor()
+          await page.getByLabel('Help', { exact: true }).click()
+          await page.locator('dialog math').first().waitFor()
+          await page.keyboard.press('Escape')
+        }
+      }
       await page.goto('/settings')
       await page.getByText('简体中文', { exact: true }).click()
       await page.goto('/tools/aperture')

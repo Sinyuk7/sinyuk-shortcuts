@@ -1,4 +1,6 @@
 :root {
+  --numeric-display: 3.25rem;
+  --numeric-control: 1.75rem;
   --background: #fff;
   --surface: #f4f5f8;
   --surface-elevated: #fff;

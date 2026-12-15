@@ -1,5 +1,13 @@
 # Page patterns
 
+## Calculator: Instrument
+
+Use `<Calculator instrument>` for repeated adjustments with immediate feedback. A `ResultDisplay` pairs the working value with `secondary` context. Keep the raw draft separate from rounded output. Pair `NumericInput instrument` with unit, optional `move` callback (buttons and arrow keys) and native presets. Collapse to stacked controls in narrow containers. Keep frequent controls above secondary metrics and disclose advanced settings with a summary of active values.
+
+Place repeating controls in named groups with their own contribution and state. The feature owns step semantics, limits, domain visualizations and persistence. The development gallery demonstrates the shared controls without photography logic. See [Apple steppers](https://developer.apple.com/design/human-interface-guidelines/steppers) and [Profoto Control](https://www.profoto.com/ie/en/software/profoto-control-mobile/) for interaction references.
+
+## Layouts
+
 `App` supplies the back link, `PageHeader`, lazy loading and error recovery. Register a stable ID in `src/app/registry.ts`; the feature renders only the body. Use [shared layouts](../src/components/patterns/pages.tsx). Document exceptions in the feature README.
 
 | Layout     | Compact                                             | Wider window                                      |

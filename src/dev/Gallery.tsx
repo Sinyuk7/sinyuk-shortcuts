@@ -13,6 +13,7 @@ export default function Gallery() {
   const [draft, setDraft] = useState('35')
   const [count, setCount] = useState(0)
   const [size, setSize] = useState(160)
+  const [reading, change] = useState('2')
   const mm = decimal(draft, 2)
   return (
     <div className="grid gap-6 [&_h2]:mb-3">
@@ -118,6 +119,24 @@ export default function Gallery() {
             </>
           }
         />
+      </section>
+      <section>
+        <h2>{locale === 'en' ? 'Instrument' : '仪器式计算'}</h2>
+        <Calculator instrument>
+          <ResultDisplay label={m.width} secondary={'mm'}>
+            {decimal(reading, 2) ?? '–'}
+          </ResultDisplay>
+          <NumericInput
+            instrument
+            label={m.width}
+            draft={reading}
+            unit="mm"
+            precision={2}
+            onChange={change}
+            presets={['1', '2', '5']}
+            move={(dir) => change(String(Math.max(0, (decimal(reading, 2) ?? 0) + dir)))}
+          />
+        </Calculator>
       </section>
     </div>
   )

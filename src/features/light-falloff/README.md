@@ -1,0 +1,33 @@
+## Overview
+
+Estimate illumination from a point source at two distances.
+
+## Usage
+
+Measure from the light to the subject. To solve for distance enter a signed change in stops instead.
+
+## Inputs and Outputs
+
+Distances in metres give remaining light, change in EV and opposite power compensation. Add an initial F reading for the new reading.
+
+## Formulas
+
+```math
+r=d_1/d_2,\quad L=r^2,\quad N_2=N_1r
+```
+
+```math
+\Delta=\log_2 L,\quad P=1/L,\quad d_2=d_1 2^{-\Delta/2}
+```
+
+## Examples
+
+2 to 4 m leaves 25% (−2 EV), turning f/8 into f/4. Restore with 4× power (+2 EV). From 2 m, −1 EV requires 2.828 m.
+
+## Limitations
+
+Nearby softboxes, Para reflectors, focused beams and wall bounce can depart from this approximation. Confirm with a meter.
+
+## References
+
+[Inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law)

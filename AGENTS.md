@@ -1,5 +1,7 @@
 # Project rules
 
+- For each new production tool use `src/features/<id>/` with a lazy page, pure calculation module, colocated example and boundary tests, `README.md` and `README.zh-Hans.md`. Register `help: help(id)` for shell Help; verify both documents offline.
+
 - Maintain a personal, local-first, offline-capable PWA for iPhone, iPad and Mac. Prioritize Safari/WebKit, adaptive Apple-inspired interaction and accessible controls. Keep code names in English. Ship complete English and Simplified Chinese UI, accessibility labels and searchable metadata for every feature. Follow [localization](docs/localization.md) and the [glossary](docs/glossary.md).
 - Add independent feature modules through `src/app/registry.ts`. Preserve IDs. Keep algorithms in pure TypeScript where possible, separate from rendering. Test core calculations and nontrivial behavior.
 - Process user data and images locally. Do not add uploads, backend, cloud databases, authentication, tracking or telemetry by default.

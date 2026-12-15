@@ -8,7 +8,7 @@ for (const [name, path, selector, width] of [
   ['grid', '/', '.tiles', 393],
   ['sidebar', '/', '.sidebar', 1440],
   ['settings', '/settings', '.preferences', 393],
-  ['calculator', gallery, '.calculator', 393],
+  ['calculator', gallery, '.calculator:not(.instrument)', 393],
   ['converter', gallery, '.converter', 393],
   ['workspace', gallery, '.workspace', 393],
   ['workspace', gallery, '.workspace', 1440],

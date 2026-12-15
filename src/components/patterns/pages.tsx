@@ -9,8 +9,14 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
   )
 }
 
-export function Calculator({ children }: { children: ReactNode }) {
-  return <div className="calculator">{children}</div>
+export function Calculator({
+  children,
+  instrument = false,
+}: {
+  children: ReactNode
+  instrument?: boolean
+}) {
+  return <div className={instrument ? 'calculator instrument' : 'calculator'}>{children}</div>
 }
 
 export function Converter({ source, target }: { source: ReactNode; target: ReactNode }) {

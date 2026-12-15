@@ -1,0 +1,275 @@
+import {
+  Choice,
+  Steps,
+  Field,
+  Modes,
+  Photo,
+  num,
+  useDraft,
+  usePhoto,
+} from '../../components/patterns/photo'
+import { apertures, standard, nearestAperture } from '../../shared/photo'
+import { adjust, difference, ratio, equivalent, shutter, isos, speeds } from './math'
+const defaults = {
+  mode: 0,
+  standard: false,
+  a: '8',
+  b: '5.6',
+  ev: '1',
+  step: 2,
+  direct: false,
+  delta: '1',
+  solve: 1,
+  n: '8',
+  t: '1/125',
+  iso: '100',
+  nd: '0',
+  newN: '4',
+  newT: '1/125',
+  newIso: '100',
+  newNd: '0',
+  alternate: { a: '8', b: '5.6', n: '8', newN: '4' },
+}
+function valid(d: typeof defaults) {
+  return (
+    [0, 1, 2].includes(d.mode) &&
+    [0, 1, 2].includes(d.solve) &&
+    [0, 1, 2, 3].includes(d.step) &&
+    d.alternate &&
+    Object.keys(defaults.alternate).every(
+      (k) => typeof d.alternate[k as keyof typeof d.alternate] === 'string',
+    ) &&
+    Object.keys(d.alternate).length === 4 &&
+    [d.standard ? d : d.alternate].every((s) =>
+      [s.a, s.b, s.n, s.newN].every((x) => apertures.includes(x)),
+    )
+  )
+}
+export default function Page() {
+  const { tr, fmt, signed, f, nearest } = usePhoto(),
+    { d, update, actions } = useDraft('exposure', defaults, valid)
+  const modes = (
+    <Modes
+      labels={[tr('Adjust', '调档'), tr('Difference', '档位差'), tr('Equivalent', '等效曝光')]}
+      index={d.mode}
+      change={(mode) => update({ mode })}
+    />
+  )
+  const read = d.standard ? standard : num
+  const type = (
+    <Choice
+      label={tr('Aperture input', '光圈输入')}
+      items={[tr('Exact F', '精确 F 值'), tr('Standard', '标准档位')]}
+      index={Number(d.standard)}
+      change={(i) => {
+        const { a, b, n, newN } = d
+        update({ ...d.alternate, standard: !!i, alternate: { a, b, n, newN } })
+      }}
+    />
+  )
+  function aperture(label: string, key: 'a' | 'b' | 'n' | 'newN') {
+    const change = (x: string) => update({ [key]: x })
+    return d.standard ? (
+      <Choice
+        label={label}
+        items={apertures.map((x) => `f/${x}`)}
+        index={apertures.indexOf(d[key])}
+        change={(i) => change(apertures[i]!)}
+      />
+    ) : (
+      <Field label={label} value={d[key]} change={change} unit="F" presets={apertures} />
+    )
+  }
+  const exact = tr('Exact', '精确值')
+  if (d.mode === 0) {
+    const r = adjust(read(d.a), num(d.ev)),
+      steps = [1, 2, 3, 10]
+    const move = (sign: number) => {
+      const value = num(d.ev) + sign / steps[d.step]!
+      if (Number.isFinite(value)) {
+        const rounded = Number(value.toFixed(14))
+        update({
+          ev:
+            Math.abs(rounded - Math.round(rounded)) < 1e-12
+              ? String(Math.round(rounded))
+              : rounded.toFixed(14).replace(/0+$/, '').replace(/\.$/, ''),
+        })
+      }
+    }
+    return (
+      <Photo
+        modes={modes}
+        actions={actions}
+        label={tr('Meter reading', '测光读数')}
+        value={r ? `f/${d.standard ? nearestAperture(r.result) : fmt(r.result)}` : undefined}
+        copy={r ? f(r.result) : undefined}
+        secondary={
+          r &&
+          `${d.standard ? '' : `${nearest} f/${nearestAperture(r.result)} · `}${exact} ${f(r.result)} · ${fmt(r.light, 3)}×`
+        }
+        hint={tr(
+          'More light raises the meter F value. This is not opening the lens.',
+          '增加灯光光量会提高测光 F 值，不是开大镜头光圈。',
+        )}
+      >
+        {type}
+        {aperture(tr('Initial aperture', '初始光圈'), 'a')}
+        <Field
+          sign
+          label={tr('Light change', '光量变化')}
+          unit="EV"
+          value={d.ev}
+          move={move}
+          change={(ev) => update({ ev })}
+        />
+        <Steps index={d.step} change={(step) => update({ step })} />
+      </Photo>
+    )
+  }
+  if (d.mode === 1) {
+    const r = d.direct ? ratio(num(d.delta)) : difference(read(d.a), read(d.b))
+    return (
+      <Photo
+        modes={modes}
+        actions={actions}
+        label={tr('Light ratio · high : low', '光比 · 强 : 弱')}
+        value={r ? `${fmt(r.contrast)}:1` : undefined}
+        rows={
+          r
+            ? [
+                [tr('B − A', 'B − A'), `${signed(r.ev)} EV`],
+                [tr('Absolute difference', '绝对档位差'), `${fmt(Math.abs(r.ev))} EV`],
+                ['B / A', `${fmt(r.light)}×`],
+                [
+                  tr('Brighter reading', '较亮读数'),
+                  r.ev > 0 ? 'B' : r.ev < 0 ? 'A' : tr('Equal', '相同'),
+                ],
+              ]
+            : []
+        }
+        hint={tr(
+          'Match ISO, shutter and metering conditions. JPEG brightness cannot recover this ratio.',
+          '保持 ISO、快门和测光条件一致，不能从 JPEG 亮度还原光比。',
+        )}
+      >
+        <Choice
+          label={tr('Compare', '比较方式')}
+          items={[tr('Readings', '测光读数'), 'EV']}
+          index={Number(d.direct)}
+          change={(i) => update({ direct: !!i })}
+        />
+        {d.direct ? (
+          <Field
+            label={'B − A'}
+            sign
+            value={d.delta}
+            step={0.1}
+            change={(delta) => update({ delta })}
+            unit="EV"
+            presets={['0.1', '0.5', '1', '2']}
+          />
+        ) : (
+          <>
+            {type}
+            {aperture('A', 'a')}
+            {aperture('B', 'b')}
+          </>
+        )}
+      </Photo>
+    )
+  }
+  const solve = (['n', 't', 'iso'] as const)[d.solve]!,
+    labels = [tr('Aperture', '光圈'), tr('Shutter speed', '快门速度'), 'ISO']
+  const r = equivalent(
+    { n: read(d.n), t: shutter(d.t), iso: num(d.iso), nd: num(d.nd) },
+    { n: read(d.newN), t: shutter(d.newT), iso: num(d.newIso), nd: num(d.newNd) },
+    solve,
+  )
+  const show = (x: string) => (solve === 'n' ? `f/${x}` : solve === 't' ? `${x} s` : `ISO ${x}`)
+  return (
+    <Photo
+      modes={modes}
+      actions={actions}
+      label={labels[d.solve]!}
+      value={
+        r
+          ? show(
+              solve === 't' && Math.abs(shutter(r.nearest) - r.value) < 1e-10 * r.value
+                ? r.nearest
+                : solve === 'n' && d.standard
+                  ? r.nearest
+                  : fmt(r.value, solve === 't' ? 6 : 2),
+            )
+          : undefined
+      }
+      secondary={r && `${exact} ${show(fmt(r.value, 6))}`}
+      copy={r ? show(fmt(r.value, 6)) : undefined}
+      rows={
+        r
+          ? [
+              [tr('Nearest setting', '最近常用设置'), show(r.nearest)],
+              [tr('Original EV100 (before ND)', '原始 EV100（不含 ND）'), fmt(r.ev100)],
+            ]
+          : []
+      }
+      hint={tr(
+        'Continuous light only. Normal synced flash, HSS and mixed light respond differently to shutter speed.',
+        '仅适用于持续光。普通同步闪光、HSS 和混合光不能按快门速度等比例换算。',
+      )}
+    >
+      <Choice
+        label={tr('Solve for', '求解')}
+        items={labels}
+        index={d.solve}
+        change={(solve) => update({ solve })}
+      />
+      {type}
+      {[false, true].map((target) => {
+        const prefix = target ? tr('Target', '目标') : tr('Original', '原始')
+        return (
+          <fieldset key={prefix} className="grid min-w-0">
+            <legend className="py-1">{prefix}</legend>
+            {(!target || solve !== 'n') && aperture(labels[0]!, target ? 'newN' : 'n')}
+            {(!target || solve !== 't') && (
+              <Field
+                sign
+                label={labels[1]!}
+                unit="s"
+                invalid={!Number.isFinite(shutter(target ? d.newT : d.t))}
+                presets={speeds}
+                value={target ? d.newT : d.t}
+                change={(t) => update(target ? { newT: t } : { t })}
+              />
+            )}
+            {(!target || solve !== 'iso') && (
+              <Field
+                label={'ISO'}
+                unit=""
+                presets={isos}
+                value={target ? d.newIso : d.iso}
+                change={(iso) => update(target ? { newIso: iso } : { iso })}
+              />
+            )}
+          </fieldset>
+        )
+      })}
+      <details>
+        <summary>{`ND · ${d.nd} → ${d.newNd} EV`}</summary>
+        <Field
+          label={tr('Original ND', '原始 ND')}
+          unit="EV"
+          presets={['0', '1', '2', '3', '6', '10']}
+          value={d.nd}
+          change={(nd) => update({ nd })}
+        />
+        <Field
+          label={tr('Target ND', '目标 ND')}
+          unit="EV"
+          presets={['0', '1', '2', '3', '6', '10']}
+          value={d.newNd}
+          change={(newNd) => update({ newNd })}
+        />
+      </details>
+    </Photo>
+  )
+}

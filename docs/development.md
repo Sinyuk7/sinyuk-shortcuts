@@ -13,6 +13,8 @@ Read [design system](design-system.md) and [patterns](ui-patterns.md). Run `pnpm
 
 ## Add a feature
 
+For production tools use the stable ID as the feature directory. Keep pure TypeScript math and its Vitest examples next to the page. Register `help: help(id)` and provide `README.md` and `README.zh-Hans.md` with Overview, Usage, Inputs and Outputs, Formulas, Examples, Limitations and References. The shell loads these via Vite `?raw&help`. The build plugin converts Markdown (no HTML or images, HTTPS links only) and fenced `math` LaTeX blocks to HTML and native MathML. No runtime renderer or remote fonts. Test opening, keyboard dismissal, draft preservation and offline first access after precache.
+
 1. Create `src/features/<name>/` with a default-exported React page. Use PascalCase components and camelCase helpers. Follow strict types and Prettier. Keep feature-only controls local until shared use is real.
 2. Register `id`, `name`, `category`, `description`, `keywords`, Lucide `icon` and `Page: lazy(() => import('../features/<name>/Page'))`. Do not rename IDs. Use an existing accent or the default blue. Mark placeholders `demo: true`. Add categories only as needed.
 3. Put algorithms outside JSX. Cover examples, boundaries, invalid input and failure paths in Vitest. Run the checks in [AGENTS.md](../AGENTS.md), then test a production preview including a previously unopened route offline.

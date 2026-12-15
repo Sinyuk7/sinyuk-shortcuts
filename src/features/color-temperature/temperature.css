@@ -1,0 +1,28 @@
+.temperature-scale {
+  position: relative;
+  height: 8px;
+  margin: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #f29b45, #fad8a8 36%, #e9eff0 68%, #95c6ff);
+}
+.temperature-scale i {
+  position: absolute;
+  top: -5px;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 18px;
+  background: var(--text-primary);
+  border: 1px solid var(--background);
+  border-radius: var(--radius-sm);
+}
+.kelvin-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: var(--detail);
+  border: 0;
+}
+.kelvin-presets button[aria-pressed='true'] {
+  background: var(--selected);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
