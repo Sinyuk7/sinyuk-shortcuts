@@ -1,0 +1,1 @@
+# sinyuk-shortcuts
