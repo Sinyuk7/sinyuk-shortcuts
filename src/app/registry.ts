@@ -1,6 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   Aperture,
+  Hand,
   SunMedium,
   SwatchBook,
   Ratio,
@@ -27,6 +28,16 @@ export interface Tool {
 }
 export const toolPath = ({ id }: Tool) => `/tools/${id}`
 export const tools: Tool[] = [
+  {
+    id: 'hello-world',
+    name: 'Hello World',
+    description: 'Keep a simple count on this device.',
+    category: 'Utilities',
+    icon: Hand,
+    keywords: ['counter', 'increment', 'reset'],
+    accent: 'blue',
+    Page: lazy(() => import('../features/hello-world/Page')),
+  },
   {
     id: 'aperture',
     name: 'Depth of Field',
