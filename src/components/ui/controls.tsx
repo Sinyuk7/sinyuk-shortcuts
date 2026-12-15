@@ -6,7 +6,25 @@ export function Button({ primary, ...props }: ComponentProps<'button'> & { prima
 
 export function Segments({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="modes">
+    <div
+      role="group"
+      aria-label={label}
+      className="modes"
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        const buttons = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled'),
+        )
+        const index = buttons.indexOf(event.target as HTMLButtonElement)
+        if (index < 0) return
+        const offset = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+        if (!offset) return
+        event.preventDefault()
+        const next = buttons[(index + offset + buttons.length) % buttons.length]!
+        next.focus()
+        next.click()
+      }}
+    >
       {children}
     </div>
   )

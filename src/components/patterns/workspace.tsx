@@ -1,14 +1,21 @@
-import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import { useLayoutEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import { ChevronLeft, X, type LucideIcon } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import './workspace.css'
 
 export function WorkspaceHeader({ title, children }: { title: string; children?: ReactNode }) {
+  const { state } = useLocation()
   const { t } = useLanguage()
   return (
     <header className="workspace-heading">
-      <Link to="/" className="workspace-command" aria-label={t.home} title={t.home}>
+      <Link
+        to="/"
+        state={{ category: state?.category }}
+        className="workspace-command"
+        aria-label={t.home}
+        title={t.home}
+      >
         <ChevronLeft aria-hidden="true" />
       </Link>
       <h1>{title}</h1>
@@ -21,6 +28,7 @@ export function WorkspaceCommand({
   icon: Icon,
   label,
   showLabel = false,
+  className = '',
   ...props
 }: Omit<ComponentProps<'button'>, 'children'> & {
   icon: LucideIcon
@@ -28,22 +36,30 @@ export function WorkspaceCommand({
   showLabel?: boolean
 }) {
   return (
-    <button type="button" className="workspace-command" aria-label={label} title={label} {...props}>
+    <button
+      type="button"
+      className={`workspace-command ${className}`}
+      aria-label={label}
+      title={label}
+      {...props}
+    >
       <Icon aria-hidden="true" />
       {showLabel && <span>{label}</span>}
     </button>
   )
 }
 
-export function WorkspaceSheet({
+export function AdaptivePanel({
   title,
   closeLabel,
+  presentation = 'dialog',
   onClose,
   returnFocus,
   children,
 }: {
   title: string
   closeLabel: string
+  presentation?: 'dialog' | 'commands' | 'parameters' | 'help'
   onClose: () => void
   returnFocus: () => HTMLElement | null
   children: ReactNode
@@ -51,7 +67,7 @@ export function WorkspaceSheet({
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const id = useId()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current!
     element.showModal()
     return () => {
@@ -59,13 +75,42 @@ export function WorkspaceSheet({
       returnFocus()?.focus({ preventScroll: true })
     }
   }, [returnFocus])
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const element = dialog.current!
+    element.scrollTop = 0
     heading.current?.focus({ preventScroll: true })
-  }, [title])
+    if (presentation !== 'commands' && presentation !== 'parameters') return
+    const position = () => {
+      const anchor = returnFocus()
+      if (!anchor) return
+      const rect = anchor.getBoundingClientRect()
+      const gap = parseFloat(getComputedStyle(element).getPropertyValue('--space-3'))
+      const left = Math.max(
+        gap,
+        Math.min(rect.right, window.innerWidth - gap) - element.offsetWidth,
+      )
+      const below = rect.bottom + gap
+      const top =
+        below + element.offsetHeight <= window.innerHeight - gap
+          ? below
+          : Math.max(gap, rect.top - gap - element.offsetHeight)
+      element.style.setProperty('--panel-x', left + 'px')
+      element.style.setProperty('--panel-y', top + 'px')
+    }
+    position()
+    const observer = new ResizeObserver(position)
+    observer.observe(element)
+    window.addEventListener('resize', position)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', position)
+    }
+  }, [title, presentation, returnFocus])
   return (
     <dialog
       ref={dialog}
       className="workspace-sheet"
+      data-presentation={presentation}
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault()

@@ -118,7 +118,7 @@ header a,
   background: var(--surface);
   border-radius: var(--radius-md);
   padding: 3px;
-  height: var(--target);
+  min-height: var(--target);
 }
 .modes button {
   display: grid;
@@ -133,10 +133,10 @@ header a,
 .modes [aria-pressed='true']:before {
   content: '';
   position: absolute;
-  inset: 3px 0;
+  inset: 0;
   background: var(--surface-elevated);
   box-shadow: var(--shadow);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   z-index: -1;
 }
 .filters {
@@ -250,7 +250,7 @@ header a,
   color: var(--text-secondary);
 }
 .preferences {
-  max-width: 620px;
+  max-width: var(--form-width);
 }
 .preferences h2,
 .preferences legend {
@@ -279,7 +279,7 @@ header a,
 }
 .preferences label:has(:focus-visible) {
   position: relative;
-  z-index: 1;
+  z-index: var(--layer-sticky);
 }
 .grouped {
   border-radius: var(--radius-md);
@@ -319,9 +319,9 @@ dd {
   gap: 14px;
   background: var(--surface);
   box-shadow: var(--shadow);
-  border-radius: 16px;
+  border-radius: var(--radius);
   padding: 8px 16px;
-  z-index: 2;
+  z-index: var(--layer-notice);
 }
 @media not all and (min-width: 820px) and (min-height: 500px) {
   header {
@@ -354,7 +354,7 @@ dd {
   }
   #root {
     display: grid;
-    grid-template-columns: clamp(224px, 21%, 280px) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
   .mobile {
     display: none;
@@ -378,7 +378,7 @@ dd {
     gap: 11px;
     min-height: 46px;
     padding: 0 12px;
-    border-radius: 11px;
+    border-radius: var(--radius-md);
     font-size: 15px;
     font-weight: 500;
   }
@@ -391,7 +391,7 @@ dd {
   }
   .brand img {
     width: 34px;
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
   }
   .sidebar > a:last-child {
     margin-top: auto;
@@ -431,10 +431,11 @@ dd {
   header {
     margin-bottom: 34px;
     gap: 14px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
   .search {
     flex: 0 1 260px;
+    min-width: 11rem;
   }
   header h1,
   .modes {
@@ -459,7 +460,7 @@ dd {
     height: 40px;
   }
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .tiles a:hover {
     transform: translateY(-2px);
     filter: brightness(1.045);
@@ -480,72 +481,84 @@ dd {
     transform: none !important;
   }
 }
-.help-open,
-.help button {
-  display: grid;
-  place-items: center;
-  min-width: var(--target);
-  min-height: var(--target);
+.help-open {
   margin-left: auto;
-  grid-row: 1;
-  grid-column: 2;
+  grid-area: 1 / 2;
+  color: var(--accent);
 }
-.help {
-  margin: auto;
-  background: var(--background);
-  color: var(--text-primary);
-  width: 42rem;
-  max-height: 85dvh;
-  border-radius: var(--radius);
-  overscroll-behavior: contain;
-  overflow-wrap: anywhere;
-}
-.help::backdrop {
-  background: rgb(0 0 0 / 40%);
-}
-.help > div {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  background: var(--surface);
-  padding: var(--space-2) var(--space-4);
-}
-.help article {
-  padding: var(--space-5) var(--space-5) max(2rem, env(safe-area-inset-bottom));
-}
-.help article > * + * {
+[data-presentation='help'] article > * + * {
   margin-top: var(--space-3);
 }
-.help article h2:not(:first-child) {
+[data-presentation='help'] article h2:not(:first-child) {
   margin-top: var(--space-6);
 }
-.help article :is(table, pre, .katex-display) {
+[data-presentation='help'] article :is(table, pre, .katex-display) {
   display: block;
   overflow: auto;
 }
-.help :is(th, td) {
+[data-presentation='help'] :is(th, td) {
   padding: var(--space-2);
   border-bottom: 1px solid var(--separator);
   text-align: left;
 }
-.help :is(ul, ol) {
+[data-presentation='help'] :is(ul, ol) {
   list-style: revert;
   padding-left: 1.4em;
 }
-.help a {
+[data-presentation='help'] a {
   color: var(--accent);
   text-decoration: underline;
 }
-@media (max-width: 600px) {
-  .help {
-    width: 100%;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    border-radius: 0;
+
+/* Keep navigation, heading and body on the same reading axis. */
+:is(.settings-main, .tool-main) {
+  --content-width: var(--form-width);
+}
+.tool-main:has(.workspace) {
+  --content-width: var(--library-width);
+}
+.tool-main:has(.meter-layout:not(.single)) {
+  --content-width: var(--meter-width);
+}
+:is(.settings-main, .tool-main) > :is(div, header) {
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+:is(.settings-main, .tool-main) > .back {
+  margin-inline-start: max(0px, (100% - var(--content-width)) / 2);
+  margin-bottom: var(--space-2);
+}
+.tool-main header {
+  margin-bottom: var(--space-5);
+}
+.tool-main header h1 {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1200px) and (min-height: 500px) {
+  main:not(.workspace-main, .settings-main, .tool-main) > div {
+    max-width: var(--library-width);
+    margin-inline: auto;
   }
-  .help > div {
-    padding-top: max(var(--space-2), env(safe-area-inset-top));
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   }
+  .tiles .tool {
+    min-height: 10rem;
+    padding: var(--space-5);
+  }
+  .tiles strong {
+    font-size: var(--section);
+  }
+  .rows a {
+    display: grid;
+    grid-template-columns: auto minmax(12rem, 26%) 1fr auto;
+  }
+}
+
+/* Visual tools keep the library one back action away. */
+#root:has(> .workspace-main) {
+  display: block;
+}
+#root:has(> .workspace-main) > .sidebar {
+  display: none;
 }

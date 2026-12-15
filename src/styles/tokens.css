@@ -28,6 +28,15 @@
   --radius: 16px;
   --radius-lg: 20px;
   --gap: var(--space-3);
+  --sidebar-width: clamp(224px, 21%, 280px);
+  --form-width: 36rem;
+  --meter-width: 62rem;
+  --inspector-width: 19rem;
+  --library-width: 88rem;
+  --layer-sticky: 1;
+  --layer-notice: 2;
+  --shadow-panel: 0 8px 36px #0003;
+  --scrim: #0006;
   --target: 44px;
   --heading: 30px;
   --title: 24px;

@@ -11,5 +11,8 @@
 
 ## Frontend design
 
-- Before UI work read [design system](docs/design-system.md), [patterns](docs/ui-patterns.md) and follow the [frontend-design skill](.agents/skills/frontend-design/SKILL.md). Reuse tokens, controls and patterns. No parallel UI systems.
-- Run `pnpm test:ui` for UI changes. Review changed tools with `pnpm test:review --tool <id>`; these temporary captures need no approval. Run `pnpm test:visual` for shared UI changes. Do not add per-tool baselines. Require owner approval only for permanent reference changes; never replace references to silence failures.
+- Before UI work read [design system](docs/design-system.md) and [patterns](docs/ui-patterns.md). Reuse tokens, controls and patterns. No parallel UI systems.
+- Start from the task. Use Library for finding a tool, Instrument for adjusting live values and Visual Tool for working on an image. Keep the result or image prominent and common controls directly accessible. Extra room alone does not justify another pane.
+- Choose the shell and a [layout pattern](docs/ui-patterns.md) before adding UI. Keep route history in the shell, use Segments for peer modes and AdaptivePanel for modal tasks. Document exceptions with a concrete interaction need. Check content width separately from pointer capability.
+- For shared changes include a resize test that preserves draft or selection, keyboard dismissal and focus return for overlays, and both languages and appearances. Update the gallery for new shared states.
+- Run `pnpm test:ui` for UI changes. Review shared UI once with `pnpm test:visual` (three examples). Use `pnpm test:review --tool <id>` for a new layout or a tool-specific risk. Sample one tool per changed pattern. Reusing an unchanged layout needs no extra captures. Keep screenshots temporary and do not create baselines. Ask for design review only when a new interaction or an exception needs a product decision.

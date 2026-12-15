@@ -6,7 +6,7 @@ import { Button, KeyValueRow, ResultDisplay, Segments } from '../components/ui/c
 import { NumericInput } from '../components/ui/numeric-input'
 import { decimal } from '../components/ui/decimal'
 import { Input } from '../components/ui/input'
-import { Field } from '../components/patterns/photo'
+import { Field, Modes, Photo } from '../components/patterns/photo'
 
 export default function Gallery() {
   const { locale } = useLanguage()
@@ -14,6 +14,7 @@ export default function Gallery() {
   const [draft, setDraft] = useState('35')
   const [count, setCount] = useState(0)
   const [size, setSize] = useState(160)
+  const [dimension, setDimension] = useState(0)
   const [reading, change] = useState('2')
   const [long, setLong] = useState('1.33333333333333')
   const [distance, setDistance] = useState('0')
@@ -125,13 +126,15 @@ export default function Gallery() {
       </section>
       <section>
         <h2>{m.instrument}</h2>
-        <Calculator instrument>
-          <ResultDisplay label={m.width} secondary={'mm'}>
-            {decimal(reading, 2) ?? '–'}
-          </ResultDisplay>
+        <Photo
+          label={dimension ? m.distance : m.width}
+          value={decimal(reading, 2) === null ? undefined : reading + ' mm'}
+          modes={<Modes labels={[m.width, m.distance]} index={dimension} change={setDimension} />}
+          actions={{ saved: true, reset: () => change('2') }}
+        >
           <NumericInput
             instrument
-            label={m.width}
+            label={dimension ? m.distance : m.width}
             draft={reading}
             unit="mm"
             precision={2}
@@ -139,14 +142,29 @@ export default function Gallery() {
             presets={['1', '2', '5']}
             move={(dir) => change(String(Math.max(0, (decimal(reading, 2) ?? 0) + dir)))}
           />
-        </Calculator>
+        </Photo>
         <div className="mx-auto mt-4 max-w-72">
           <Calculator instrument>
             <ResultDisplay label={m.narrow}>{'12,345,678.901 EV'}</ResultDisplay>
             <div className="parameters">
-              <Field sign label={m.change} value={long} unit="EV" step={0.1} change={setLong}/>
-              <Field label={m.distance} value={distance} unit="m" change={setDistance} step={1} presets={['1','2','4']}/>
-              <NumericInput instrument disabled label={m.unavailable} unit="K" draft="5600" precision={0} onChange={()=>{}}/>
+              <Field sign label={m.change} value={long} unit="EV" step={0.1} change={setLong} />
+              <Field
+                label={m.distance}
+                value={distance}
+                unit="m"
+                change={setDistance}
+                step={1}
+                presets={['1', '2', '4']}
+              />
+              <NumericInput
+                instrument
+                disabled
+                label={m.unavailable}
+                unit="K"
+                draft="5600"
+                precision={0}
+                onChange={() => {}}
+              />
             </div>
           </Calculator>
         </div>

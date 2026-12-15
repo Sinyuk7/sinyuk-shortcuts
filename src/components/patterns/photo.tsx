@@ -36,10 +36,17 @@ export function useDraft<T extends object>(id: string, defaults: T, valid: (draf
     set(next)
     mark(saveDraft(id, next))
   }
-  return { d, update, actions: { saved, reset: () => {
-    set(defaults)
-    mark(saveDraft(id, defaults))
-  } } }
+  return {
+    d,
+    update,
+    actions: {
+      saved,
+      reset: () => {
+        set(defaults)
+        mark(saveDraft(id, defaults))
+      },
+    },
+  }
 }
 export function Modes({
   labels,
@@ -189,6 +196,7 @@ function Actions({ value, reset }: { value?: string; reset: () => void }) {
   )
 }
 export function Photo({
+  single = false,
   secondary,
   copy,
   modes,
@@ -199,8 +207,8 @@ export function Photo({
   actions,
   notice,
   hint,
-  compact = false,
 }: {
+  single?: boolean
   modes: ReactNode
   secondary?: ReactNode
   copy?: string
@@ -211,13 +219,11 @@ export function Photo({
   actions: { saved: boolean; reset: () => void }
   notice?: string
   hint?: string
-  compact?: boolean
 }) {
   const { tr } = usePhoto()
   const resultRef = useRef<HTMLOutputElement>(null)
   const [pastResult, setPastResult] = useState(false)
   useEffect(() => {
-    if (!compact) return
     const sync = () => setPastResult((resultRef.current?.getBoundingClientRect().bottom ?? 1) <= 0)
     window.addEventListener('scroll', sync, { passive: true })
     window.addEventListener('resize', sync)
@@ -225,41 +231,46 @@ export function Photo({
       window.removeEventListener('scroll', sync)
       window.removeEventListener('resize', sync)
     }
-  }, [compact])
+  }, [])
   return (
-    <Calculator instrument>
-      {compact && <div className="compact-result" aria-hidden="true" hidden={!pastResult}><span>{label}</span><strong>{value ?? '–'}</strong></div>}
-      <div className="instrument-heading">
-        {modes}
-      </div>
-        <ResultDisplay
-          outputRef={resultRef}
-          label={label}
-          secondary={
-            value ? (
-              secondary
-            ) : (
-              <span role="status">
-                {notice ?? tr('Check the values and range.', '请检查输入值和范围。')}
-              </span>
-            )
-          }
-        >
-          {value ?? '–'}
-        </ResultDisplay>
-      <div className="parameters">{children}</div>
-      {value && !!rows?.length && (
-        <dl className="metrics">
-          {rows.map(([key, v], i) => (
-            <KeyValueRow key={i} label={key} value={v} />
-          ))}
-        </dl>
-      )}
-      {hint && <p>{hint}</p>}
-      <Actions key={value} value={copy ?? value} reset={actions.reset} />
-      {!actions.saved && (
-        <p role="status">{tr('Changes could not be saved locally.', '无法在本机保存更改。')}</p>
-      )}
-    </Calculator>
+    <div className={single ? 'meter-layout single' : 'meter-layout'}>
+      <Calculator instrument>
+        <div className="compact-result" aria-hidden="true" hidden={!pastResult}>
+          <span>{label}</span>
+          <strong>{value ?? '–'}</strong>
+        </div>
+        <div className="instrument-heading">{modes}</div>
+        <div className="parameters">{children}</div>
+        <div className="meter-summary">
+          <ResultDisplay
+            outputRef={resultRef}
+            label={label}
+            secondary={
+              value ? (
+                secondary
+              ) : (
+                <span role="status">
+                  {notice ?? tr('Check the values and range.', '请检查输入值和范围。')}
+                </span>
+              )
+            }
+          >
+            {value ?? '–'}
+          </ResultDisplay>
+          {value && !!rows?.length && (
+            <dl className="metrics">
+              {rows.map(([key, v], i) => (
+                <KeyValueRow key={i} label={key} value={v} />
+              ))}
+            </dl>
+          )}
+          {hint && <p>{hint}</p>}
+          <Actions key={value} value={copy ?? value} reset={actions.reset} />
+          {!actions.saved && (
+            <p role="status">{tr('Changes could not be saved locally.', '无法在本机保存更改。')}</p>
+          )}
+        </div>
+      </Calculator>
+    </div>
   )
 }

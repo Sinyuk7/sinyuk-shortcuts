@@ -8,7 +8,16 @@ import {
   useDraft,
   usePhoto,
 } from '../../components/patterns/photo'
-import { advance, apertures, standard, nearestAperture, validAdjustment, type Adjustment } from '../../shared/photo'
+import './exposure.css'
+import {
+  stepTicks,
+  advance,
+  apertures,
+  standard,
+  nearestAperture,
+  validAdjustment,
+  type Adjustment,
+} from '../../shared/photo'
 import { numberDraft } from '../../components/ui/decimal'
 import { adjust, difference, ratio, equivalent, shutter, isos, speeds } from './math'
 const defaults = {
@@ -48,6 +57,53 @@ function valid(d: Draft) {
     )
   )
 }
+function ExposureScale({
+  value,
+  step,
+  change,
+}: {
+  value: number
+  step: number
+  change: (index: number) => void
+}) {
+  const { tr, signed } = usePhoto()
+  const divisions = 30 / stepTicks[step]!
+  const limit = 3 * divisions
+  const index = Number.isFinite(value)
+    ? Math.max(-limit, Math.min(limit, Math.round(value * divisions)))
+    : 0
+  const outside = Number.isFinite(value) && Math.abs(value) > 3
+  return (
+    <div className="ev-scale" data-outside={outside || undefined}>
+      <div className="ev-ticks" aria-hidden="true">
+        {Array.from({ length: 2 * limit + 1 }, (_, i) => {
+          const tick = i - limit
+          const major = tick % divisions === 0
+          return (
+            <span key={tick} className={major ? 'ev-major' : undefined}>
+              {major && <span>{signed(tick / divisions)}</span>}
+            </span>
+          )
+        })}
+      </div>
+      <input
+        type="range"
+        min={-limit}
+        max={limit}
+        step={1}
+        value={index}
+        aria-label={tr('Quick adjustment, ±3 EV', '快速调档，正负 3 EV')}
+        aria-valuetext={
+          outside
+            ? signed(value) + tr(' EV, outside scale', ' EV，超出标尺范围')
+            : signed(index / divisions) + ' EV'
+        }
+        onChange={(event) => change(Number(event.target.value))}
+      />
+    </div>
+  )
+}
+
 export default function Page() {
   const { tr, fmt, signed, f, nearest } = usePhoto(),
     { d, update, actions } = useDraft<Draft>('exposure', defaults, valid)
@@ -86,29 +142,42 @@ export default function Page() {
   const exact = tr('Exact', '精确值')
   if (d.mode === 0) {
     const r = adjust(read(d.a), num(d.ev))
-    const move = (sign: number) => {
-      const adjustment = advance(num(d.ev), d.adjustment, d.step, sign)
+    const move = (steps: number, absolute = false) => {
+      const adjustment = advance(
+        absolute ? 0 : num(d.ev),
+        absolute ? undefined : d.adjustment,
+        d.step,
+        steps,
+      )
       const value = adjustment.base + adjustment.ticks / 30
-      if (Number.isFinite(value)) update({ev: numberDraft(value), adjustment})
+      if (Number.isFinite(value)) update({ ev: numberDraft(value), adjustment })
     }
     return (
       <Photo
+        single
         modes={modes}
         actions={actions}
         label={tr('Meter reading', '测光读数')}
         value={r ? `f/${d.standard ? nearestAperture(r.result) : fmt(r.result)}` : undefined}
         copy={r ? f(r.result) : undefined}
         secondary={
-          r &&
-          `${d.standard ? '' : `${nearest} f/${nearestAperture(r.result)} · `}${exact} ${f(r.result)} · ${fmt(r.light, 3)}×`
+          r && (
+            <>
+              <strong className="ev-light">
+                {tr('Light', '光量')} ×{fmt(r.light, 3)}
+              </strong>
+              <span>
+                {d.standard ? '' : nearest + ' f/' + nearestAperture(r.result) + ' · '}
+                {exact} {f(r.result)}
+              </span>
+            </>
+          )
         }
         hint={tr(
           'More light raises the meter F value. This is not opening the lens.',
           '增加灯光光量会提高测光 F 值，不是开大镜头光圈。',
         )}
       >
-        {type}
-        {aperture(tr('Initial aperture', '初始光圈'), 'a')}
         <Field
           sign
           label={tr('Light change', '光量变化')}
@@ -118,7 +187,10 @@ export default function Page() {
           stepped={!!d.adjustment}
           change={(ev) => update({ ev, adjustment: undefined })}
         />
+        <ExposureScale value={num(d.ev)} step={d.step} change={(index) => move(index, true)} />
         <Steps index={d.step} change={(step) => update({ step })} />
+        {aperture(tr('Initial aperture', '初始光圈'), 'a')}
+        {type}
       </Photo>
     )
   }
@@ -169,7 +241,12 @@ export default function Page() {
             {type}
             <details>
               <summary>{tr('Why do the ratios differ?', '为什么光比不同？')}</summary>
-              <p>{tr('Exact F uses the entered decimal. Standard uses the ideal stop value, so f/5.6 counts as f/5.657.', '精确 F 值按输入的小数计算。标准档位按理想值计算，例如 f/5.6 对应约 f/5.657。')}</p>
+              <p>
+                {tr(
+                  'Exact F uses the entered decimal. Standard uses the ideal stop value, so f/5.6 counts as f/5.657.',
+                  '精确 F 值按输入的小数计算。标准档位按理想值计算，例如 f/5.6 对应约 f/5.657。',
+                )}
+              </p>
             </details>
             {aperture('A', 'a')}
             {aperture('B', 'b')}
@@ -188,7 +265,6 @@ export default function Page() {
   const show = (x: string) => (solve === 'n' ? `f/${x}` : solve === 't' ? `${x} s` : `ISO ${x}`)
   return (
     <Photo
-      compact
       modes={modes}
       actions={actions}
       label={labels[d.solve]!}
@@ -236,7 +312,14 @@ export default function Page() {
                 sign
                 label={labels[1]!}
                 unit="s"
-                validate={(x) => Number.isFinite(shutter(x)) && shutter(x)>0 ? undefined : tr('Enter positive seconds or a fraction such as 1/125.', '请输入正秒数或分数，例如 1/125。')}
+                validate={(x) =>
+                  Number.isFinite(shutter(x)) && shutter(x) > 0
+                    ? undefined
+                    : tr(
+                        'Enter positive seconds or a fraction such as 1/125.',
+                        '请输入正秒数或分数，例如 1/125。',
+                      )
+                }
                 presets={speeds}
                 value={target ? d.newT : d.t}
                 change={(t) => update(target ? { newT: t } : { t })}

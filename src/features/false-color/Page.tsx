@@ -11,7 +11,7 @@ import {
 import {
   WorkspaceHeader,
   WorkspaceCommand,
-  WorkspaceSheet,
+  AdaptivePanel,
 } from '../../components/patterns/workspace'
 import { Button, Segments } from '../../components/ui/controls'
 import { Viewer } from '../../components/image/Viewer'
@@ -52,6 +52,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 function Parameters({
+  boundsOnly = false,
   m,
   value,
   change,
@@ -59,6 +60,7 @@ function Parameters({
   setDraft,
 }: {
   m: Copy
+  boundsOnly?: boolean
   value: RangeOptions
   change: (v: RangeOptions) => void
   draft: string[]
@@ -67,8 +69,32 @@ function Parameters({
   const [a, b] = draft.map(Number)
   const valid = draft.every((s) => /^\d{1,3}$/.test(s)) && a! < b! && b! <= 255
   const preset = Object.entries(presets).find(([, p]) => p[0] === a && p[1] === b)?.[0]
+  const bounds = (
+    <div className="fc-bounds">
+      {[m.low, m.high].map((label, i) => (
+        <Row label={label} key={i}>
+          <input
+            inputMode="numeric"
+            aria-invalid={!valid}
+            value={draft[i]}
+            onChange={(e) => {
+              const next = [...draft]
+              next[i] = e.target.value
+              setDraft(next)
+              const low = Number(next[0]),
+                high = Number(next[1])
+              if (next.every((s) => /^\d{1,3}$/.test(s)) && low < high && high <= 255)
+                change({ ...value, low, high })
+            }}
+          />
+        </Row>
+      ))}
+      {!valid && <p role="alert">{m.invalid}</p>}
+    </div>
+  )
+  if (boundsOnly) return <div className="fc-group">{bounds}</div>
   return (
-    <div className="fc-group">
+    <div className="fc-quick">
       <Row label={m.range}>
         <select
           aria-label={m.range}
@@ -89,25 +115,7 @@ function Parameters({
           </option>
         </select>
       </Row>
-      {[m.low, m.high].map((label, i) => (
-        <Row label={label} key={i}>
-          <input
-            inputMode="numeric"
-            aria-invalid={!valid}
-            value={draft[i]}
-            onChange={(e) => {
-              const next = [...draft]
-              next[i] = e.target.value
-              setDraft(next)
-              const low = Number(next[0]),
-                high = Number(next[1])
-              if (next.every((s) => /^\d{1,3}$/.test(s)) && low < high && high <= 255)
-                change({ ...value, low, high })
-            }}
-          />
-        </Row>
-      ))}
-      {!valid && <p role="alert">{m.invalid}</p>}
+      {bounds}
       <Row label={m.step}>
         <select
           aria-label={m.step}
@@ -296,6 +304,23 @@ export default function Page() {
       ? `${photo.image.width} × ${photo.image.height} px · ${result.engine}${result.size && String(result.size) !== prefs.precision ? ` · ${m.fallback}` : ''}`
       : undefined
   const alert = error ? <p role="alert">{m[error]}</p> : null
+  const parameterProps = { m, value: range, change: setRange, draft, setDraft }
+  const parameters = !classic && (
+    <>
+      <Parameters {...parameterProps} boundsOnly />
+      <details className="fc-bands">
+        <summary>{m.bands}</summary>
+        <ul>
+          {steps.map(({ start, end, color }) => (
+            <li key={start}>
+              <span aria-hidden="true" style={{ backgroundColor: `rgb(${color.join(',')})` }} />
+              {start === end ? start : `${start}–${end}`}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  )
   const panelTitles = {
     import: m.import,
     more: m.more,
@@ -323,12 +348,14 @@ export default function Page() {
               icon={Share}
               label={m.export}
               disabled={!result || pending}
+              aria-haspopup="dialog"
               onClick={(event) => open('export', event)}
             />
             <WorkspaceCommand
               ref={moreAction}
               icon={Ellipsis}
               label={m.more}
+              aria-haspopup="dialog"
               onClick={(event) => open('more', event)}
             />
           </>
@@ -336,6 +363,7 @@ export default function Page() {
           <WorkspaceCommand
             icon={Settings2}
             label={m.settings}
+            aria-haspopup="dialog"
             onClick={(event) => open('settings', event)}
           />
         )}
@@ -395,10 +423,12 @@ export default function Page() {
                 <WorkspaceCommand
                   icon={SlidersHorizontal}
                   label={m.parameters}
+                  aria-haspopup="dialog"
                   onClick={(event) => open('parameters', event)}
                 />
               )}
             </div>
+            {!classic && <Parameters {...parameterProps} />}
           </div>
         </Viewer>
       ) : (
@@ -417,7 +447,12 @@ export default function Page() {
             <h2 id="fc-empty-title">{m.empty}</h2>
             <p>{m.description}</p>
           </div>
-          <Button ref={emptyAction} primary onClick={(event) => open('import', event)}>
+          <Button
+            ref={emptyAction}
+            primary
+            aria-haspopup="dialog"
+            onClick={(event) => open('import', event)}
+          >
             <ImagePlus size={20} />
             {m.import}
           </Button>
@@ -431,14 +466,17 @@ export default function Page() {
       {source.inputs}
 
       {panel && (
-        <WorkspaceSheet
+        <AdaptivePanel
           title={panelTitles[panel]}
+          presentation={
+            panel === 'more' ? 'commands' : panel === 'parameters' ? 'parameters' : 'dialog'
+          }
           closeLabel={m.cancel}
           onClose={close}
           returnFocus={restoreFocus}
         >
           {panel === 'import' && (
-            <div className="fc-menu">
+            <div className="command-list">
               {source.sources.map(({ id, icon, label }) => (
                 <WorkspaceCommand
                   key={id}
@@ -456,7 +494,7 @@ export default function Page() {
           )}
           {panel === 'more' && (
             <>
-              <div className="fc-menu">
+              <div className="command-list">
                 <WorkspaceCommand
                   icon={ImagePlus}
                   label={m.replace}
@@ -515,29 +553,11 @@ export default function Page() {
               {warning && <p role="alert">{m.warning}</p>}
             </>
           )}
-          {panel === 'parameters' && (
-            <>
-              <Parameters m={m} value={range} change={setRange} draft={draft} setDraft={setDraft} />
-              <details className="fc-bands">
-                <summary>{m.bands}</summary>
-                <ul>
-                  {steps.map(({ start, end, color }) => (
-                    <li key={start}>
-                      <span
-                        aria-hidden="true"
-                        style={{ backgroundColor: `rgb(${color.join(',')})` }}
-                      />
-                      {start === end ? start : `${start}–${end}`}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </>
-          )}
+          {panel === 'parameters' && parameters}
           {panel === 'export' && result && (
             <Export image={result.pixels} prefs={prefs} legend={legend} m={m} />
           )}
-        </WorkspaceSheet>
+        </AdaptivePanel>
       )}
     </div>
   )

@@ -4,7 +4,7 @@ Compare incident meter readings or match a continuous-light exposure.
 
 ## Usage
 
-- Adjust: positive stops add light and raise the meter F number, not the lens opening.
+- Adjust: positive stops add light and raise the meter F number, not the lens opening. Drag the ±3 EV scale to snap to the selected step. Type a value or use − and + to go beyond the scale.
 - Difference: compare A and B or enter B minus A in EV. The ratio always lists the stronger light first.
 - Equivalent: choose the unknown and set the other two targets. Enter ND attenuation separately for each setup.
 

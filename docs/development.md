@@ -6,12 +6,14 @@ Follow [localization](localization.md) and the [glossary](glossary.md). After `p
 
 Read [design system](design-system.md) and [patterns](ui-patterns.md). Run `pnpm exec playwright install chromium webkit` once, then `pnpm test:ui`. Local tests reuse the project at 127.0.0.1:5173 or start Vite there. `pnpm dev` exposes `/dev/design-system` only in development. Browser specs use `.pw.ts` to stay separate from Vitest.
 
-- `pnpm test:e2e`: interaction tests. `pnpm test:layout`: axe checks and WebKit layout assertions at 320x568, 393x852, 440x956, 820x1180, 1180x820 and 1440x900 in both languages and appearances. `pnpm test:ui` runs both, saving screenshots only on failure.
-- `pnpm test:review --tool hello-world`: three temporary WebKit views in `output/review/hello-world/`. Substitute a registered ID. No approval or commit.
-- `pnpm test:visual`: shared patterns only. See [reference approval](references/README.md). `pnpm exec playwright show-report` opens the latest HTML report.
+- `pnpm test:e2e`: interaction tests. `pnpm test:layout`: axe checks and WebKit layout assertions at 320×568, 393×852, 402×874, 440×956, 600×900, 820×1180, 1180×820, 1440×900 and 1920×1080 in both languages and appearances. Check the shell, gallery, four photography instruments and empty image workspace. The adaptive interaction specs also resize open panels and check category history, focus return, input and canvas preservation. `pnpm test:ui` runs both, saving screenshots only on failure.
+- `pnpm test:review --tool hello-world`: two temporary WebKit views (compact dark and desktop light) in `output/review/hello-world/`. Substitute a registered ID. No approval or commit.
+- `pnpm test:visual`: three [representative views](references/README.md). `pnpm exec playwright show-report` opens the latest HTML report.
 - `pnpm test:full`: release checks including build, browser suites and offline language tests. Automated checks do not certify accessibility or installed Safari behavior.
 
-For image workspace changes, inspect screenshots with a real image as well as the empty state. Include original and processed views, menus and settings, export, loading, recoverable errors and a representative landscape viewport. Check whether context, image area, labels and focus are clear in the captures. Use temporary screenshots for these checks. A passing visual run can produce candidates when approved references are absent.
+For a design review, identify the first visible result, count actions for the common adjustment and check label alignment, visual balance and density. Remove redundant frames and instructions. Check that resizing preserves a comfortable reading size and the current draft. Use the same criteria in both appearances.
+
+For Visual Tool changes, sample the compact and wide controls with a local image. Add `REVIEW_ALL=1` to the photo review command only when diagnosing other visual states. Routine interaction checks run independently of the screenshot count.
 
 ## Add a feature
 

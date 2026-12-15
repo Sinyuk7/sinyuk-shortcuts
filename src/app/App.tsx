@@ -1,5 +1,6 @@
 import { useLanguage } from '../i18n/LanguageProvider'
-import { locales, languageNames } from '../i18n/locale'
+import { Preferences } from './Preferences'
+import { Library, Sidebar } from './Library'
 import type { Category } from './registry'
 import {
   Component,
@@ -12,17 +13,14 @@ import {
 } from 'react'
 import { PageHeader } from '../components/patterns/pages'
 import { WorkspaceHeader } from '../components/patterns/workspace'
-import { KeyValueRow, Segments, Button } from '../components/ui/controls'
+import { Button } from '../components/ui/controls'
 import { Link, Route, Routes, useLocation } from 'react-router'
-import { ChevronLeft, LayoutGrid, List, Search, Settings, SearchX, Check } from 'lucide-react'
-import { Input } from '../components/ui/input'
-import { appearances, readAppearance, saveAppearance, type Appearance } from '../platform/storage'
-import { capabilities } from '../platform/capabilities'
-import { categories, filterTools, toolPath, tools, type Tool } from './registry'
+import { ChevronLeft } from 'lucide-react'
+import { readAppearance, saveAppearance } from '../platform/storage'
+import { categories, toolPath, tools, type Tool } from './registry'
 import { Update, type OfflineState } from './Update'
 import { Help } from './Help'
 
-const categoryIds = Object.keys(categories) as Category[]
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
 
 function Failure() {
@@ -88,89 +86,6 @@ function ToolPage({ tool }: { tool: Tool }) {
     </>
   )
 }
-function Preferences({
-  offline,
-  value,
-  change,
-  saved,
-}: {
-  offline: OfflineState
-  value: Appearance
-  change: (v: Appearance) => void
-  saved: boolean
-}) {
-  const { t, locale, preference, saved: languageSaved, change: setLanguage } = useLanguage()
-  const support = capabilities()
-  const [online,setOnline] = useState(navigator.onLine)
-  useEffect(()=>{
-    const sync = () => setOnline(navigator.onLine)
-    window.addEventListener('online',sync)
-    window.addEventListener('offline',sync)
-    return ()=>{
-      window.removeEventListener('online',sync)
-      window.removeEventListener('offline',sync)
-    }
-  },[])
-  return (
-    <>
-      <PageHeader title={t.settings} />
-      <div className="preferences">
-        <fieldset>
-          <legend>{t.appearance}</legend>
-          {appearances.map((option) => (
-            <label key={option}>
-              {t[option]}
-              <input
-                className="sr-only"
-                type="radio"
-                name="appearance"
-                checked={option === value}
-                onChange={() => change(option)}
-              />
-              {option === value && <Check className="text-accent" />}
-            </label>
-          ))}
-        </fieldset>
-        {!saved && <p role="status">{t.appearanceError}</p>}
-        <fieldset>
-          <legend>{t.language}</legend>
-          {(['system', ...locales] as const).map((option) => (
-            <label key={option}>
-              {option === 'system' ? t.System : <span lang={option}>{languageNames[option]}</span>}
-              <input
-                type="radio"
-                className="sr-only"
-                name="language"
-                checked={option === preference}
-                onChange={() => setLanguage(option)}
-              />
-              {option === 'system' && preference === 'system' && (
-                <span className="resolved-language" lang={locale}>
-                  {languageNames[locale]}
-                </span>
-              )}
-              {option === preference && <Check className="text-accent" aria-hidden="true" />}
-            </label>
-          ))}
-        </fieldset>
-        {!languageSaved && <p role="status">{t.languageError}</p>}
-        <h2>{t.support}</h2>
-        <dl className="grouped">
-          {(Object.keys(support) as (keyof typeof support)[]).map((key) => (
-            <KeyValueRow key={key} label={t[key]} value={t[support[key]]} />
-          ))}
-        </dl>
-        <p>{t.supportNote}</p>
-        <h2>{t.offlineAccess}</h2>
-        <dl className="grouped" aria-live="polite">
-          <KeyValueRow label={t.coreFiles} value={t[support.offline === 'available' ? offline : support.offline]} />
-          <KeyValueRow label={t.connection} value={online ? t.connected : t.disconnected} />
-        </dl>
-        <p>{t.cacheNote}</p>
-      </div>
-    </>
-  )
-}
 export default function App() {
   const { t, locale } = useLanguage()
   const { pathname, state } = useLocation()
@@ -181,12 +96,14 @@ export default function App() {
   const returnPath = settings && (activeTool || galleryOpen) ? activePath : '/'
   const home = pathname === '/'
   const [appearance, setAppearance] = useState(readAppearance)
-  const [offline,setOffline] = useState<OfflineState>('unconfirmed')
+  const [offline, setOffline] = useState<OfflineState>('unconfirmed')
   const [saved, setSaved] = useState(true)
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<Category | ''>('')
+  const category: Category | '' =
+    typeof state?.category === 'string' && Object.hasOwn(categories, state.category)
+      ? state.category
+      : ''
   const [list, setList] = useState(false)
-  const matches = filterTools(query, category)
   const title = category ? t[category] : t.home
   useLayoutEffect(() => {
     const system = matchMedia('(prefers-color-scheme: dark)')
@@ -213,77 +130,36 @@ export default function App() {
     window.scrollTo(0, 0)
     document.querySelector('main')?.focus({ preventScroll: true })
   }, [pathname])
-  const navigation: (Category | '')[] = ['', ...categoryIds]
   return (
     <>
-      <aside className="sidebar">
-        <Link
-          to="/"
-          className="brand"
-          onClick={() => {
-            setCategory('')
-            setQuery('')
-          }}
-        >
-          <img alt="" src="/icons/180.png" />
-          Sinyuk Shortcuts
-        </Link>
-        <nav aria-label={t.library}>
-          <Link
-            to="/"
-            aria-current={home && !category ? 'page' : undefined}
-            onClick={() => {
-              setCategory('')
-              setQuery('')
-            }}
-          >
-            <LayoutGrid size={20} />
-            {t.home}
-            <small>{tools.length}</small>
-          </Link>
-          <h2>{t.categories}</h2>
-          {categoryIds.map((name) => {
-            const Icon = categories[name]
-            return (
-              <Link
-                key={name}
-                to="/"
-                aria-current={home && name === category ? 'page' : undefined}
-                onClick={() => {
-                  setCategory(name)
-                  setQuery('')
-                }}
-              >
-                <Icon size={20} />
-                {t[name]}
-                <small>{filterTools('', name).length}</small>
-              </Link>
-            )
-          })}
-        </nav>
-        <Link
-          to="/settings"
-          state={{ from: activePath }}
-          replace={settings}
-          aria-current={settings ? 'page' : undefined}
-        >
-          <Settings size={21} />
-          {t.settings}
-        </Link>
-      </aside>
+      <Sidebar
+        category={category}
+        home={home}
+        settings={settings}
+        activePath={activePath}
+        clear={() => setQuery('')}
+      />
       <main
         tabIndex={-1}
-        className={!settings && activeTool?.workspace ? 'workspace-main' : undefined}
+        className={
+          settings
+            ? 'settings-main'
+            : activeTool?.workspace
+              ? 'workspace-main'
+              : activeTool
+                ? 'tool-main'
+                : undefined
+        }
       >
         {!home && (settings || !activeTool?.workspace) && (
-          <Link className="back" to={returnPath} replace={returnPath !== '/'}>
+          <Link className="back" state={{ category }} to={returnPath} replace={returnPath !== '/'}>
             <ChevronLeft />
             {returnPath === '/' ? title : (activeTool?.name[locale] ?? t.designSystem)}
           </Link>
         )}
         {/* Keep only the current workspace mounted while settings covers it. */}
         <div hidden={settings && returnPath !== '/'}>
-          <Routes location={returnPath !== '/' ? returnPath : pathname}>
+          <Routes location={{ pathname: returnPath !== '/' ? returnPath : pathname, state }}>
             {Gallery && (
               <Route
                 path="/dev/design-system"
@@ -300,80 +176,14 @@ export default function App() {
             <Route
               path="/"
               element={
-                <>
-                  <PageHeader title={title}>
-                    <Link className="mobile" to="/settings" aria-label={t.settings}>
-                      <Settings />
-                    </Link>
-                    <label className="search">
-                      <Search size={19} />
-                      <Input
-                        type="search"
-                        aria-label={t.search}
-                        placeholder={t.search}
-                        className="pl-10"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                      />
-                    </label>
-                    <Segments label={t.view}>
-                      {[LayoutGrid, List].map((Icon, i) => {
-                        const label = i ? t.list : t.grid
-                        return (
-                          <button
-                            key={i}
-                            title={label}
-                            aria-label={label}
-                            aria-pressed={list === !!i}
-                            onClick={() => setList(!!i)}
-                          >
-                            <Icon size={18} />
-                          </button>
-                        )
-                      })}
-                    </Segments>
-                  </PageHeader>
-                  <nav className="mobile filters" aria-label={t.categories}>
-                    {navigation.map((name) => (
-                      <button
-                        key={name}
-                        aria-pressed={category === name}
-                        onClick={() => setCategory(name)}
-                      >
-                        {name ? t[name] : t.all}
-                      </button>
-                    ))}
-                  </nav>
-                  {matches.length ? (
-                    <div className={list ? 'rows' : 'tiles'}>
-                      {matches.map((tool) => (
-                        <Link
-                          key={tool.id}
-                          to={toolPath(tool)}
-                          className={`tool ${tool.accent ?? 'blue'}`}
-                        >
-                          <tool.icon className="symbol" aria-hidden="true" />
-                          <strong>{tool.name[locale]}</strong>
-                          {list && <span>{tool.description[locale]}</span>}
-                          {tool.demo && <small>{t.demo}</small>}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="center" role="status">
-                      <SearchX size={44} />
-                      <h2>{t.empty}</h2>
-                      <button
-                        onClick={() => {
-                          setQuery('')
-                          setCategory('')
-                        }}
-                      >
-                        {t.clear}
-                      </button>
-                    </div>
-                  )}
-                </>
+                <Library
+                  category={category}
+                  title={title}
+                  query={query}
+                  setQuery={setQuery}
+                  list={list}
+                  setList={setList}
+                />
               }
             />
             <Route path="/settings" element={null} />
@@ -395,7 +205,7 @@ export default function App() {
           />
         )}
       </main>
-      {import.meta.env.PROD && <Update onOffline={setOffline}/>}
+      {import.meta.env.PROD && <Update onOffline={setOffline} />}
     </>
   )
 }

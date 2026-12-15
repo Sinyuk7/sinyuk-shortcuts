@@ -44,6 +44,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       ['/settings', 'fieldset'],
       ['/tools/hello-world', 'output'],
       ['/dev/design-system', '.preview'],
+      ['/tools/exposure', 'output'],
+      ['/tools/light-summation', 'output'],
+      ['/tools/light-falloff', 'output'],
+      ['/tools/color-temperature', 'output'],
+      ['/tools/false-color', '.fc-empty'],
     ] as const) {
       await page.goto(path)
       await page.locator(selector).first().waitFor()

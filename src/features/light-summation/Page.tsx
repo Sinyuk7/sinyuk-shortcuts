@@ -55,7 +55,6 @@ export default function Page() {
             : undefined
   return (
     <Photo
-      compact
       actions={{
         ...actions,
         reset: () => {

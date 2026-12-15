@@ -1,0 +1,72 @@
+.ev-light {
+  display: block;
+  font-size: var(--section);
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+.parameters > .ev-scale {
+  border: 0;
+  position: relative;
+  height: calc(var(--target) + var(--space-5));
+  margin-inline: var(--space-2);
+}
+.ev-ticks {
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--target);
+  margin-inline: var(--space-3);
+}
+.ev-ticks > span {
+  position: relative;
+  width: 1px;
+  height: var(--space-3);
+  background: var(--text-tertiary);
+}
+.ev-ticks .ev-major {
+  background: var(--text-primary);
+  height: var(--space-6);
+}
+.ev-major span {
+  position: absolute;
+  top: var(--space-8);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--caption);
+  font-weight: 550;
+}
+.ev-scale input {
+  appearance: none;
+  position: absolute;
+  top: 0;
+  height: var(--target);
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  accent-color: var(--accent);
+}
+.ev-scale input::-webkit-slider-thumb {
+  appearance: none;
+  height: var(--space-6);
+  width: var(--space-6);
+  border: 2px solid var(--background);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.ev-scale[data-outside] input::-webkit-slider-thumb {
+  background: var(--background);
+  border-color: var(--accent);
+}
+.meter-layout.single .reading:first-child .dial {
+  gap: var(--space-2);
+}
+.meter-layout.single .reading:first-child .dial span {
+  font-size: var(--detail);
+  margin-right: var(--space-1);
+}

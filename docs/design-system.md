@@ -1,6 +1,15 @@
 # Design system
 
-Design for repeated use on iPhone, iPad and Mac. Borrow library navigation from Shortcuts, grouped preferences from Settings, numeric hierarchy from Calculator and image priority from Photos. Keep the first action or result visible without introductory copy.
+Build a local-first personal toolbox for iPhone, iPad and Mac. Photography is one category. Design for repeated use with touch, a pointer and a keyboard. Borrow library navigation from Shortcuts, grouped preferences from Settings, numeric hierarchy from Calculator and image priority from Photos. Keep the first action or result visible without introductory copy.
+
+## Quick tools
+
+A person should be able to open a tool, do one job and leave. Use Shortcuts as a reference for finding tools, Apple platform conventions for interaction and Profoto for the relationship between a reading and its controls. Keep the interface quiet enough to see the effect of each adjustment.
+
+- Establish one visual focus. Make the live number or image the first thing a person can identify. Keep units, status and the next action nearby.
+- Put frequent changes directly on the page. Leave unusual settings and explanations one action away. A scale supplements precise input. Neither should silently rewrite a draft.
+- Use extra space for a clearer preview, alignment or legibility. Add a column only when it helps compare or adjust information at the same time.
+- Keep shared colors, typography, spacing, motion, interaction states and hit areas. Vary numeric emphasis, scales, meaningful data colors and grouping with the task. Add a shared abstraction once a second use demonstrates the same need.
 
 ## Sources of truth
 
@@ -21,3 +30,9 @@ No nested cards, decorative gradients, ornamental badges, oversized hero copy, d
 See the development gallery at `/dev/design-system` and [page patterns](ui-patterns.md). Add examples for new shared states. Check both appearances before changing shared tokens.
 
 For image tools, use `--image-stage` for the matte around the photo and keep the source pixels visually unmodified by interface chrome. Group icon commands in a compact toolbar with accessible names, localized tooltips and visible focus. Reserve the prominent button for the next action in the current state. Check that the image, grouped controls and transient messages remain readable at actual tool sizes.
+
+## Layout and elevation
+
+Use the shared sidebar, form, meter, inspector and library width tokens. Keep shell thresholds in viewport queries and component fit in container queries as described in [page patterns](ui-patterns.md). The sticky layer holds local summaries and panel headers. The notice layer holds app-wide nonmodal updates. Native modal dialogs occupy the browser top layer with the shared scrim and panel shadow. Avoid competing feature z-index scales. Use opaque surfaces and separators for grouped content.
+
+See the [UI review](ui-review.md) for the changes and regression coverage.

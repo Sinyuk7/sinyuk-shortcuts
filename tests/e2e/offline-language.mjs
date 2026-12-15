@@ -38,6 +38,12 @@ try {
       }
       await page.goto('/settings')
       await page.getByText('简体中文', { exact: true }).click()
+      for (const id of ['exposure', 'light-summation', 'light-falloff', 'color-temperature']) {
+        await page.goto(`/tools/${id}`)
+        await page.getByRole('button', { name: '帮助' }).click()
+        await page.locator('dialog math').first().waitFor()
+        await page.keyboard.press('Escape')
+      }
       await page.goto('/tools/aperture')
       await page.getByText(/仅供演示/).waitFor()
       await page.reload()

@@ -13,7 +13,6 @@ test('temporary tool review', async ({ page }) => {
   await tool.locator('[data-loading]').waitFor({ state: 'detached' })
   await expect(tool.getByRole('alert')).toHaveCount(0)
   for (const [width, height, colorScheme] of [
-    [393, 852, 'light'],
     [393, 852, 'dark'],
     [1440, 900, 'light'],
   ] as const) {
@@ -33,6 +32,12 @@ test('temporary tool review', async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 852 })
     await page.emulateMedia({ colorScheme: 'dark' })
     const capture = async (state: string) => {
+      if (
+        !process.env.REVIEW_ALL &&
+        state !== '393-dark-contour' &&
+        state !== '1440-light-controls'
+      )
+        return
       await page.evaluate(
         () =>
           new Promise<void>((resolve) =>
@@ -116,11 +121,10 @@ test('temporary tool review', async ({ page }) => {
     await press('Luminance')
     await expect(scale).toContainText('Interval 5')
     await capture('393-dark-luminance')
-    await press('Luminance settings')
-    const parameters = page.getByRole('dialog', { name: 'Luminance settings' })
-    await parameters.getByRole('combobox', { name: /^Range/ }).selectOption('mid')
-    await parameters.getByRole('combobox', { name: /^Interval/ }).selectOption('10')
+    await page.getByRole('combobox', { name: /^Range/ }).selectOption('mid')
+    await page.getByRole('combobox', { name: /^Interval/ }).selectOption('10')
     await page.getByLabel('Contours').check()
+    await press('Luminance settings')
     await capture('393-dark-parameters')
     await press('Close')
     await expect(scale).toContainText('Contours')
@@ -133,6 +137,7 @@ test('temporary tool review', async ({ page }) => {
     await page.setViewportSize({ width: 852, height: 393 })
     await capture('852-landscape-contour')
     await page.setViewportSize({ width: 1440, height: 900 })
+    await capture('1440-light-controls')
     await press('Classic')
     await expect(scale).toContainText('129³')
     await capture('1440-light-classic')
@@ -149,10 +154,8 @@ test('temporary tool review', async ({ page }) => {
       await press('Luminance')
       await expect(scale).toContainText('Contours')
       await capture('768-light-studio-contour')
-      await press('Luminance settings')
-      await parameters.getByRole('combobox', { name: /^Range/ }).selectOption('lights')
-      await parameters.getByRole('combobox', { name: /^Interval/ }).selectOption('5')
-      await press('Close')
+      await page.getByRole('combobox', { name: /^Range/ }).selectOption('lights')
+      await page.getByRole('combobox', { name: /^Interval/ }).selectOption('5')
       await expect(scale).toContainText('Interval 5')
       await capture('768-light-highlights-contour')
     }
