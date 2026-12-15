@@ -1,0 +1,15 @@
+# Page patterns
+
+`App` supplies the back link, `PageHeader`, lazy loading and error recovery. Register a stable ID in `src/app/registry.ts`; the feature renders only the body. Use [shared layouts](../src/components/patterns/pages.tsx). Document exceptions in the feature README.
+
+| Layout     | Compact                                             | Wider window                                      |
+| ---------- | --------------------------------------------------- | ------------------------------------------------- |
+| Calculator | One column, named ResultDisplay and related actions | Centered, 36rem maximum                           |
+| Converter  | Source then target, labels and units visible        | Equal columns from 700px, 36rem maximum           |
+| Workspace  | Preview first, inspector below                      | From 1000px, flexible preview and 17rem inspector |
+
+Use Calculator for exposure or distance. Compute immediately, without a Calculate button. For conversions keep one authoritative draft, switch source on edit for bidirectional flows, and round only for display. `NumericInput` takes a string draft, unit and precision. `decimal` accepts dot or comma, returns null for empty or invalid values. Clear dependent results on null; validate physical ranges separately. Test zero and extreme values.
+
+Workspace previews should fit the full image. Let users choose local files on demand, handle cancellation, decoding and memory limits, release temporary resources and distinguish preview from export. The gallery uses a bundled icon, not an image processor.
+
+The library switches to a sidebar at 820px wide and 500px tall. Use Segments for mutually exclusive views, links for navigation, Button for commands and native grouped radios for preferences. Use `dl.grouped` with KeyValueRow for read-only values. Empty searches offer a reset. Mark incomplete tools as demos and never simulate a successful operation.

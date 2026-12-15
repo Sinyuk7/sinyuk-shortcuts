@@ -1,3 +1,6 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
+import { notices } from './messages'
 export default function Units() {
-  return <p>Demo only. Unit conversion is unavailable.</p>
+  const { locale } = useLanguage()
+  return <p>{notices.units[locale]}</p>
 }

@@ -17,6 +17,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:ui": "playwright test tests/e2e tests/layout",
+    "test:e2e": "playwright test tests/e2e --grep-invert accessibility",
+    "test:layout": "playwright test --grep 'pages.pw.ts|accessibility'",
+    "test:review": "node tests/review.mjs",
+    "test:full": "pnpm lint && pnpm typecheck && pnpm test:run && pnpm build && playwright test && node tests/e2e/offline-language.mjs",
+    "test:visual": "playwright test tests/visual",
     "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {
@@ -28,7 +34,9 @@
     "tailwind-merge": "^3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4",
     "@types/node": "^22",
     "@types/react": "^19",

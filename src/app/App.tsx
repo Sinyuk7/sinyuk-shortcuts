@@ -1,4 +1,17 @@
-import { Component, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useLanguage } from '../i18n/LanguageProvider'
+import { locales, languageNames } from '../i18n/locale'
+import type { Category } from './registry'
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from 'react'
+import { PageHeader } from '../components/patterns/pages'
+import { KeyValueRow, Segments, Button } from '../components/ui/controls'
 import { Link, Route, Routes, useLocation } from 'react-router'
 import { ChevronLeft, LayoutGrid, List, Search, Settings, SearchX, Check } from 'lucide-react'
 import { Input } from '../components/ui/input'
@@ -7,30 +20,35 @@ import { capabilities } from '../platform/capabilities'
 import { categories, filterTools, toolPath, tools, type Tool } from './registry'
 import { Update } from './Update'
 
+const categoryIds = Object.keys(categories) as Category[]
+const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
+
+function Failure() {
+  const { t } = useLanguage()
+  return (
+    <div role="alert">
+      {t.loadError} <Button onClick={() => location.reload()}>{t.retry}</Button>
+    </div>
+  )
+}
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
   render() {
-    return this.state.failed ? (
-      <div role="alert">
-        Unable to load this tool. <button onClick={() => location.reload()}>Retry</button>
-      </div>
-    ) : (
-      this.props.children
-    )
+    return this.state.failed ? <Failure /> : this.props.children
   }
 }
-function Workspace({ tool }: { tool: Tool }) {
+function ToolPage({ tool }: { tool: Tool }) {
+  const { locale, t } = useLanguage()
   return (
     <>
-      <h1>{tool.name}</h1>
-      <div className="center">
-        <tool.icon size={60} className="text-accent" />
-        {tool.demo && <h2>Demo</h2>}
+      <PageHeader title={tool.name[locale]} />
+      <div data-tool={tool.id} className={tool.demo ? 'center' : undefined}>
+        {tool.demo && <tool.icon size={48} className="text-accent" />}
         <Boundary>
-          <Suspense fallback={<p role="status">Loading…</p>}>
+          <Suspense fallback={<p data-loading role="status">{t.loading}</p>}>
             <tool.Page />
           </Suspense>
         </Boundary>
@@ -47,15 +65,17 @@ function Preferences({
   change: (v: Appearance) => void
   saved: boolean
 }) {
+  const { t, locale, preference, saved: languageSaved, change: setLanguage } = useLanguage()
+  const support = capabilities()
   return (
     <>
-      <h1>Settings</h1>
+      <PageHeader title={t.settings} />
       <div className="preferences">
         <fieldset>
-          <legend>Appearance</legend>
+          <legend>{t.appearance}</legend>
           {appearances.map((option) => (
             <label key={option}>
-              {option}
+              {t[option]}
               <input
                 className="sr-only"
                 type="radio"
@@ -67,33 +87,56 @@ function Preferences({
             </label>
           ))}
         </fieldset>
-        {!saved && (
-          <p role="status">Storage unavailable. Appearance applies to this session only.</p>
-        )}
-        <h2>Browser support</h2>
-        <dl>
-          {Object.entries(capabilities()).map(([key, status]) => (
-            <div key={key}>
-              <dt>{key}</dt>
-              <dd>{status}</dd>
-            </div>
+        {!saved && <p role="status">{t.appearanceError}</p>}
+        <fieldset>
+          <legend>{t.language}</legend>
+          {(['system', ...locales] as const).map((option) => (
+            <label key={option}>
+              {option === 'system' ? t.System : <span lang={option}>{languageNames[option]}</span>}
+              <input
+                type="radio"
+                className="sr-only"
+                name="language"
+                checked={option === preference}
+                onChange={() => setLanguage(option)}
+              />
+              {option === 'system' && preference === 'system' && (
+                <span className="resolved-language" lang={locale}>
+                  {languageNames[locale]}
+                </span>
+              )}
+              {option === preference && <Check className="text-accent" aria-hidden="true" />}
+            </label>
+          ))}
+        </fieldset>
+        {!languageSaved && <p role="status">{t.languageError}</p>}
+        <h2>{t.support}</h2>
+        <dl className="grouped">
+          {(Object.keys(support) as (keyof typeof support)[]).map((key) => (
+            <KeyValueRow key={key} label={t[key]} value={t[support[key]]} />
           ))}
         </dl>
-        <p>API support only. Permissions and devices have not been tested.</p>
+        <p>{t.supportNote}</p>
       </div>
     </>
   )
 }
 export default function App() {
-  const { pathname } = useLocation()
+  const { t, locale } = useLanguage()
+  const { pathname, state } = useLocation()
+  const settings = pathname === '/settings'
+  const activePath = settings ? state?.from : pathname
+  const activeTool = tools.find((tool) => toolPath(tool) === activePath)
+  const galleryOpen = Gallery && activePath === '/dev/design-system'
+  const returnPath = settings && (activeTool || galleryOpen) ? activePath : '/'
   const home = pathname === '/'
   const [appearance, setAppearance] = useState(readAppearance)
   const [saved, setSaved] = useState(true)
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('')
+  const [category, setCategory] = useState<Category | ''>('')
   const [list, setList] = useState(false)
   const matches = filterTools(query, category)
-  const title = category || 'All Shortcuts'
+  const title = category ? t[category] : t.home
   useLayoutEffect(() => {
     const system = matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
@@ -108,14 +151,18 @@ export default function App() {
     return () => system.removeEventListener('change', apply)
   }, [appearance])
   useEffect(() => {
-    const heading = document.querySelector('h1')
-    document.title = `${heading?.textContent || 'Sinyuk Shortcuts'} | Sinyuk Shortcuts`
-  }, [pathname, category])
+    const heading = settings
+      ? t.settings
+      : home
+        ? title
+        : (activeTool?.name[locale] ?? (galleryOpen ? t.designSystem : t.missing))
+    document.title = t.title(heading)
+  }, [settings, home, title, activeTool, locale, galleryOpen, t])
   useEffect(() => {
     window.scrollTo(0, 0)
     document.querySelector('main')?.focus({ preventScroll: true })
   }, [pathname])
-  const navigation = [['', LayoutGrid] as const, ...Object.entries(categories)]
+  const navigation: (Category | '')[] = ['', ...categoryIds]
   return (
     <>
       <aside className="sidebar">
@@ -130,7 +177,7 @@ export default function App() {
           <img alt="" src="/icons/180.png" />
           Sinyuk Shortcuts
         </Link>
-        <nav aria-label="Library">
+        <nav aria-label={t.library}>
           <Link
             to="/"
             aria-current={home && !category ? 'page' : undefined}
@@ -140,133 +187,158 @@ export default function App() {
             }}
           >
             <LayoutGrid size={20} />
-            All Shortcuts<small>{tools.length}</small>
+            {t.home}
+            <small>{tools.length}</small>
           </Link>
-          <h2>Categories</h2>
-          {Object.entries(categories).map(([name, Icon]) => (
-            <Link
-              key={name}
-              to="/"
-              aria-current={home && name === category ? 'page' : undefined}
-              onClick={() => {
-                setCategory(name)
-                setQuery('')
-              }}
-            >
-              <Icon size={20} />
-              {name}
-              <small>{filterTools('', name).length}</small>
-            </Link>
-          ))}
+          <h2>{t.categories}</h2>
+          {categoryIds.map((name) => {
+            const Icon = categories[name]
+            return (
+              <Link
+                key={name}
+                to="/"
+                aria-current={home && name === category ? 'page' : undefined}
+                onClick={() => {
+                  setCategory(name)
+                  setQuery('')
+                }}
+              >
+                <Icon size={20} />
+                {t[name]}
+                <small>{filterTools('', name).length}</small>
+              </Link>
+            )
+          })}
         </nav>
-        <Link to="/settings" aria-current={pathname === '/settings' ? 'page' : undefined}>
+        <Link
+          to="/settings"
+          state={{ from: activePath }}
+          replace={settings}
+          aria-current={settings ? 'page' : undefined}
+        >
           <Settings size={21} />
-          Settings
+          {t.settings}
         </Link>
       </aside>
       <main tabIndex={-1}>
         {!home && (
-          <Link className="back" to="/">
+          <Link className="back" to={returnPath} replace={returnPath !== '/'}>
             <ChevronLeft />
-            {title}
+            {returnPath === '/' ? title : (activeTool?.name[locale] ?? t.designSystem)}
           </Link>
         )}
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <>
-                <header>
-                  <h1>{title}</h1>
-                  <Link className="mobile" to="/settings" aria-label="Settings">
-                    <Settings />
-                  </Link>
-                  <label className="search">
-                    <Search size={19} />
-                    <Input
-                      type="search"
-                      aria-label="Search shortcuts"
-                      placeholder="Search shortcuts"
-                      className="pl-10"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </label>
-                  <div className="modes">
-                    {[LayoutGrid, List].map((Icon, i) => {
-                      const label = i ? 'List view' : 'Grid view'
-                      return (
-                        <button
-                          key={label}
-                          title={label}
-                          aria-label={label}
-                          aria-pressed={list === !!i}
-                          onClick={() => setList(!!i)}
-                        >
-                          <Icon size={18} />
-                        </button>
-                      )
-                    })}
-                  </div>
-                </header>
-                <nav className="mobile filters" aria-label="Categories">
-                  {navigation.map(([name]) => (
-                    <button
-                      key={name}
-                      aria-pressed={category === name}
-                      onClick={() => setCategory(name)}
-                    >
-                      {name || 'All'}
-                    </button>
-                  ))}
-                </nav>
-                {matches.length ? (
-                  <div className={list ? 'rows' : 'tiles'}>
-                    {matches.map((t) => (
-                      <Link key={t.id} to={toolPath(t)} className={`tool ${t.accent ?? 'blue'}`}>
-                        <t.icon className="symbol" aria-hidden="true" />
-                        {!list && <t.icon aria-hidden="true" className="art" strokeWidth={0.85} />}
-                        <strong>{t.name}</strong>
-                        {list && <span>{t.description}</span>}
-                        {t.demo && <small>Demo</small>}
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="center" role="status">
-                    <SearchX size={44} />
-                    <h2>No shortcuts found</h2>
-                    <button
-                      onClick={() => {
-                        setQuery('')
-                        setCategory('')
-                      }}
-                    >
-                      Clear filters
-                    </button>
-                  </div>
-                )}
-              </>
-            }
-          />
-          <Route
-            path="/settings"
-            element={
-              <Preferences
-                value={appearance}
-                saved={saved}
-                change={(v) => {
-                  setAppearance(v)
-                  setSaved(saveAppearance(v))
-                }}
+        {/* Keep only the current workspace mounted while settings covers it. */}
+        <div hidden={settings && returnPath !== '/'}>
+          <Routes location={returnPath !== '/' ? returnPath : pathname}>
+            {Gallery && (
+              <Route
+                path="/dev/design-system"
+                element={
+                  <>
+                    <PageHeader title={t.designSystem} />
+                    <Suspense fallback={<p role="status">{t.loading}</p>}>
+                      <Gallery />
+                    </Suspense>
+                  </>
+                }
               />
-            }
+            )}
+            <Route
+              path="/"
+              element={
+                <>
+                  <PageHeader title={title}>
+                    <Link className="mobile" to="/settings" aria-label={t.settings}>
+                      <Settings />
+                    </Link>
+                    <label className="search">
+                      <Search size={19} />
+                      <Input
+                        type="search"
+                        aria-label={t.search}
+                        placeholder={t.search}
+                        className="pl-10"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                    </label>
+                    <Segments label={t.view}>
+                      {[LayoutGrid, List].map((Icon, i) => {
+                        const label = i ? t.list : t.grid
+                        return (
+                          <button
+                            key={i}
+                            title={label}
+                            aria-label={label}
+                            aria-pressed={list === !!i}
+                            onClick={() => setList(!!i)}
+                          >
+                            <Icon size={18} />
+                          </button>
+                        )
+                      })}
+                    </Segments>
+                  </PageHeader>
+                  <nav className="mobile filters" aria-label={t.categories}>
+                    {navigation.map((name) => (
+                      <button
+                        key={name}
+                        aria-pressed={category === name}
+                        onClick={() => setCategory(name)}
+                      >
+                        {name ? t[name] : t.all}
+                      </button>
+                    ))}
+                  </nav>
+                  {matches.length ? (
+                    <div className={list ? 'rows' : 'tiles'}>
+                      {matches.map((tool) => (
+                        <Link
+                          key={tool.id}
+                          to={toolPath(tool)}
+                          className={`tool ${tool.accent ?? 'blue'}`}
+                        >
+                          <tool.icon className="symbol" aria-hidden="true" />
+                          <strong>{tool.name[locale]}</strong>
+                          {list && <span>{tool.description[locale]}</span>}
+                          {tool.demo && <small>{t.demo}</small>}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="center" role="status">
+                      <SearchX size={44} />
+                      <h2>{t.empty}</h2>
+                      <button
+                        onClick={() => {
+                          setQuery('')
+                          setCategory('')
+                        }}
+                      >
+                        {t.clear}
+                      </button>
+                    </div>
+                  )}
+                </>
+              }
+            />
+            <Route path="/settings" element={null} />
+            {tools.map((t) => (
+              <Route key={t.id} path={toolPath(t)} element={<ToolPage key={t.id} tool={t} />} />
+            ))}
+            <Route path="*" element={<h1>{t.missing}</h1>} />
+          </Routes>
+        </div>
+        {settings && (
+          <Preferences
+            value={appearance}
+            saved={saved}
+            change={(v) => {
+              setAppearance(v)
+              setSaved(saveAppearance(v))
+            }}
           />
-          {tools.map((t) => (
-            <Route key={t.id} path={toolPath(t)} element={<Workspace key={t.id} tool={t} />} />
-          ))}
-          <Route path="*" element={<h1>Page not found</h1>} />
-        </Routes>
+        )}
       </main>
       {import.meta.env.PROD && <Update />}
     </>

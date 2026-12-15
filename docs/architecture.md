@@ -8,11 +8,11 @@ One static Web app, one origin, no server logic. `main.tsx` starts BrowserRouter
 
 ## Presentation
 
-Use `src/styles/app.css` for semantic colors, typography, spacing, motion and shape; keep component behavior in React. System follows the live dark-mode media query. Narrow or short windows use compact navigation. Wider windows share a sidebar and workspace. Use real links for navigation, buttons for actions and native form controls. Keep safe-area padding, visible focus and reduced motion intact.
+Use [semantic tokens](../src/styles/tokens.css) and [page patterns](ui-patterns.md); keep component behavior in React. System follows the live dark-mode media query. Narrow or short windows use compact navigation. Wider windows share a sidebar and workspace. Use real links for navigation, buttons for actions and native form controls. Keep safe-area padding, visible focus and reduced motion intact.
 
 ## Platform and data
 
-`platform/capabilities.ts` exposes API presence and constraints, not a permission grant. Never prompt at startup. A feature must check actual operation success, including cancellation, refusal and unavailable hardware. `storage.ts` validates the one appearance key. Failed reads use System; failed writes retain session state and show a notice.
+`platform/capabilities.ts` exposes API presence and constraints, not a permission grant. Never prompt at startup. A feature must check actual operation success, including cancellation, refusal and unavailable hardware. `storage.ts` validates appearance and [language](localization.md) separately. Failed reads use System; failed writes retain session state and show a notice.
 
 Cache Storage is for application assets, not user data. Keep temporary work in memory or Blobs. Introduce IndexedDB only when structured data needs it, OPFS only for justified large local files. Before storing important data, design import, export, recovery and migration. Do not rely on durable browser storage or cross-device sharing.
 

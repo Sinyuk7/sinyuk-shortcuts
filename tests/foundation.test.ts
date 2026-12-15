@@ -9,7 +9,10 @@ it('maps unique stable ids to reachable routes independent of titles', () => {
   expect(new Set(tools.map(toolPath)).size).toBe(tools.length)
   for (const tool of tools) {
     expect(tool.id).toMatch(/^[a-z0-9-]+$/)
-    expect(matchPath('/tools/:id', toolPath({ ...tool, name: 'Renamed' }))?.params.id).toBe(tool.id)
+    expect(
+      matchPath('/tools/:id', toolPath({ ...tool, name: { ...tool.name, en: 'Renamed' } }))?.params
+        .id,
+    ).toBe(tool.id)
     expect(categories[tool.category]).toBeDefined()
   }
 })
@@ -51,11 +54,11 @@ it('tolerates a blocked storage getter and a full quota', () => {
 it('distinguishes insecure contexts, missing APIs and gated APIs without requesting access', () => {
   const getUserMedia = vi.fn()
   const navigator = { mediaDevices: { getUserMedia }, serviceWorker: {} } as unknown as Navigator
-  expect(capabilities({ isSecureContext: false, navigator })['Offline API']).toBe('HTTPS required')
+  expect(capabilities({ isSecureContext: false, navigator })['offline']).toBe('https')
   expect(capabilities({ isSecureContext: true, navigator })).toEqual({
-    'Camera and microphone API': 'Permission required',
-    'Offline API': 'Available',
-    'Share API': 'Unsupported',
+    media: 'permission',
+    offline: 'available',
+    share: 'unsupported',
   })
   expect(getUserMedia).not.toHaveBeenCalled()
 })

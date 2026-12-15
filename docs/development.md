@@ -1,5 +1,16 @@
 # Development
 
+## Frontend checks
+
+Follow [localization](localization.md) and the [glossary](glossary.md). After `pnpm build`, run `node tests/e2e/offline-language.mjs` for the production service worker in Chromium and WebKit.
+
+Read [design system](design-system.md) and [patterns](ui-patterns.md). Run `pnpm exec playwright install chromium webkit` once, then `pnpm test:ui`. Local tests reuse the project at 127.0.0.1:5173 or start Vite there. `pnpm dev` exposes `/dev/design-system` only in development. Browser specs use `.pw.ts` to stay separate from Vitest.
+
+- `pnpm test:e2e`: interaction tests. `pnpm test:layout`: axe checks and WebKit layout assertions at 320x568, 393x852, 440x956, 820x1180, 1180x820 and 1440x900 in both languages and appearances. `pnpm test:ui` runs both, saving screenshots only on failure.
+- `pnpm test:review --tool hello-world`: three temporary WebKit views in `output/review/hello-world/`. Substitute a registered ID. No approval or commit.
+- `pnpm test:visual`: shared patterns only. See [reference approval](references/README.md). `pnpm exec playwright show-report` opens the latest HTML report.
+- `pnpm test:full`: release checks including build, browser suites and offline language tests. Automated checks do not certify accessibility or installed Safari behavior.
+
 ## Add a feature
 
 1. Create `src/features/<name>/` with a default-exported React page. Use PascalCase components and camelCase helpers. Follow strict types and Prettier. Keep feature-only controls local until shared use is real.

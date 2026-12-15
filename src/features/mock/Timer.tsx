@@ -1,3 +1,6 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
+import { notices } from './messages'
 export default function Timer() {
-  return <p>Demo only. No timer is running.</p>
+  const { locale } = useLanguage()
+  return <p>{notices.timer[locale]}</p>
 }

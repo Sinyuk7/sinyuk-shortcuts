@@ -1,6 +1,8 @@
+import { useLanguage } from '../i18n/LanguageProvider'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useEffect, useRef, useState } from 'react'
 export function Update() {
+  const { t } = useLanguage()
   const [phase, setPhase] = useState<'idle' | 'updating' | 'stalled'>('idle')
   const reloading = useRef(false)
   function reload() {
@@ -55,28 +57,28 @@ export function Update() {
   if (phase === 'updating')
     return (
       <aside className="toast" role="status">
-        Updating…
+        {t.updating}
       </aside>
     )
   if (phase === 'stalled')
     return (
       <aside className="toast" role="status">
-        Update delayed. <button onClick={reload}>Reload</button>
+        {t.delayed} <button onClick={reload}>{t.reload}</button>
       </aside>
     )
   if (!ready && !failed) return null
   return (
     <aside className="toast" role="status">
-      {failed ? 'Offline setup failed.' : 'Update available'}
+      {failed ? t.setupError : t.ready}
       <button
         onClick={() => {
           setReady(false)
           setFailed(false)
         }}
       >
-        {failed ? 'Dismiss' : 'Later'}
+        {failed ? t.dismiss : t.later}
       </button>
-      {!failed && <button onClick={() => setPhase('updating')}>Update</button>}
+      {!failed && <button onClick={() => setPhase('updating')}>{t.update}</button>}
     </aside>
   )
 }

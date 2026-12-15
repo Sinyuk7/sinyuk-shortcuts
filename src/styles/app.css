@@ -1,39 +1,32 @@
 @import 'tailwindcss';
+@import './tokens.css';
+@import './patterns.css';
 @theme inline {
   --color-accent: var(--accent);
 }
-:root {
-  --bg: #fff;
-  --surface: #f4f5f8;
-  --fg: #191a1f;
-  --secondary: #626570;
-  --border: #10132619;
-  --accent: #0067db;
-  --selected: #dfebfc;
-  --active: #fff;
-  --gap: 14px;
-  --radius: 18px;
-  --heading: 30px;
-  --shadow: 0 1px 4px #0002;
-  --motion: 150ms;
-  color-scheme: light;
-  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  letter-spacing: 0;
-}
-:root.dark {
-  --bg: #101012;
-  --surface: #1e1e22;
-  --fg: #fafafa;
-  --secondary: #b6b6c0;
-  --border: #ffffff20;
-  --accent: #70b5ff;
-  --selected: #193859;
-  --active: #424248;
-  color-scheme: dark;
-}
 body {
-  background: var(--bg);
-  color: var(--fg);
+  line-height: 1.5;
+  background: var(--background);
+  color: var(--text-primary);
+}
+:root:lang(zh) {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', system-ui, sans-serif;
+}
+:lang(zh):is(h1, .tool strong) {
+  line-height: 1.3;
+}
+.preferences fieldset ~ fieldset {
+  margin-top: var(--space-6);
+}
+.resolved-language {
+  margin-inline-start: auto;
+  font-size: var(--detail);
+  color: var(--text-secondary);
+}
+.preferences label svg,
+.filters button,
+.rows small {
+  flex: none;
 }
 button,
 .back,
@@ -50,7 +43,7 @@ a {
 }
 :focus-visible,
 .preferences label:has(:focus-visible) {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 main {
@@ -70,7 +63,7 @@ header,
 .mobile,
 .toast,
 .preferences label,
-.preferences dl div {
+.grouped div {
   display: flex;
   align-items: center;
 }
@@ -88,16 +81,16 @@ h1 {
 h2,
 legend {
   font-weight: 600;
-  font-size: 20px;
-  color: var(--fg);
+  font-size: var(--section);
+  color: var(--text-primary);
 }
 header a,
 .modes button,
 .back,
 .center button,
 .toast button {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--target);
+  min-width: var(--target);
   justify-content: center;
 }
 .back {
@@ -109,39 +102,39 @@ header a,
   position: relative;
   flex: 1 1 54%;
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   min-width: 0;
 }
 .search svg {
   position: absolute;
   top: 13px;
   left: 13px;
-  color: var(--secondary);
+  color: var(--text-secondary);
 }
 .search input::placeholder {
-  color: var(--secondary);
+  color: var(--text-secondary);
 }
 .modes {
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 3px;
-  height: 44px;
+  height: var(--target);
 }
 .modes button {
   display: grid;
   place-items: center;
-  color: var(--secondary);
+  color: var(--text-secondary);
   position: relative;
   isolation: isolate;
 }
 .modes [aria-pressed='true'] {
-  color: var(--fg);
+  color: var(--text-primary);
 }
 .modes [aria-pressed='true']:before {
   content: '';
   position: absolute;
   inset: 3px 0;
-  background: var(--active);
+  background: var(--surface-elevated);
   box-shadow: var(--shadow);
   border-radius: 9px;
   z-index: -1;
@@ -154,9 +147,10 @@ header a,
   padding: 4px;
 }
 .filters button {
-  min-height: 44px;
-  color: var(--secondary);
-  font-size: 14px;
+  min-width: var(--target);
+  min-height: var(--target);
+  color: var(--text-secondary);
+  font-size: var(--detail);
   font-weight: 500;
 }
 .filters [aria-pressed='true'] {
@@ -169,28 +163,22 @@ header a,
   gap: var(--gap);
 }
 .blue {
-  --tone: #1269e2;
-  --highlight: #3498fb;
+  --tone: #1663c4;
 }
 .purple {
   --tone: #8341d8;
-  --highlight: #b070ef;
 }
 .orange {
-  --tone: #cc4a0a;
-  --highlight: #ff9432;
+  --tone: #b5480c;
 }
 .teal {
-  --tone: #007d77;
-  --highlight: #14b9a6;
+  --tone: #00746e;
 }
 .pink {
-  --tone: #d63257;
-  --highlight: #fc6b85;
+  --tone: #c02c51;
 }
 .indigo {
   --tone: #484dc9;
-  --highlight: #8186ff;
 }
 .tiles .tool {
   position: relative;
@@ -204,17 +192,9 @@ header a,
   padding: 16px;
   border-radius: var(--radius);
   color: white;
-  background: linear-gradient(160deg, var(--highlight), var(--tone) 92%);
-}
-.art {
-  position: absolute;
-  right: -14%;
-  bottom: -23%;
-  width: 77%;
-  height: auto;
-  transform: rotate(-15deg);
-  opacity: 0.14;
-  z-index: -1;
+  background: var(--tone);
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
 }
 .symbol {
   width: 34px;
@@ -222,44 +202,38 @@ header a,
   stroke-width: 1.9;
 }
 .tool small {
-  font-size: 12px;
+  font-size: var(--caption);
   font-weight: 600;
 }
 .tiles small {
   position: absolute;
   right: 14px;
   top: 16px;
-  border-radius: 20px;
-  background: #10102055;
-  padding: 3px 10px;
 }
 .tool strong {
   font-size: 17px;
   line-height: 1.2;
   font-weight: 600;
 }
-.tiles strong {
-  text-shadow: 0 1px 3px #0002;
-}
 .rows a {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .rows .symbol {
   padding: 8px;
   color: white;
   background: var(--tone);
   border-radius: 10px;
-  width: 44px;
-  height: 44px;
+  width: var(--target);
+  height: var(--target);
   flex: none;
 }
 .rows small {
   margin-left: auto;
-  color: var(--secondary);
+  color: var(--text-secondary);
 }
 .rows span {
   display: none;
@@ -273,19 +247,50 @@ header a,
   gap: 12px;
   text-align: center;
   margin-top: 20vh;
-  color: var(--secondary);
+  color: var(--text-secondary);
 }
 .preferences {
   max-width: 620px;
 }
 .preferences h2,
-fieldset {
-  margin: 32px 0 12px;
+.preferences legend {
+  margin-bottom: var(--space-2);
+}
+.preferences h2 {
+  margin-top: var(--space-6);
+}
+.preferences fieldset {
+  min-width: 0;
 }
 .preferences label,
-.preferences dl div {
+.grouped {
+  background: var(--surface);
+  padding-inline: var(--space-4);
+}
+.preferences label:first-of-type {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.preferences label:last-child {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.preferences label:last-child,
+.grouped div:last-child {
+  border: 0;
+}
+.preferences label:has(:focus-visible) {
+  position: relative;
+  z-index: 1;
+}
+.grouped {
+  border-radius: var(--radius-md);
+}
+.grouped div {
+  padding-block: var(--space-2);
+}
+.preferences label,
+.grouped div {
   justify-content: space-between;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
   min-height: 52px;
   gap: 12px;
 }
@@ -295,8 +300,8 @@ fieldset {
 .preferences p,
 dd,
 .rows span {
-  color: var(--secondary);
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: var(--detail);
 }
 .preferences p {
   margin-top: 16px;
@@ -326,7 +331,7 @@ dd {
   header h1 {
     grid-row: 1;
     grid-column: 1/3;
-    padding-right: 44px;
+    padding-right: var(--target);
   }
   header a {
     grid-row: 1;
@@ -346,7 +351,6 @@ dd {
   :root {
     --gap: 20px;
     --heading: 34px;
-    --radius: 21px;
   }
   #root {
     display: grid;
@@ -357,7 +361,7 @@ dd {
   }
   .sidebar {
     background: var(--surface);
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--separator);
     display: flex;
     flex-direction: column;
     padding: calc(36px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom))
@@ -393,13 +397,13 @@ dd {
     margin-top: auto;
   }
   .sidebar nav h2 {
-    color: var(--secondary);
+    color: var(--text-secondary);
     font-size: 13px;
     font-weight: 600;
     margin: 28px 12px 8px;
   }
   .sidebar svg {
-    color: var(--secondary);
+    color: var(--text-secondary);
   }
   .sidebar nav svg {
     color: var(--accent);
@@ -417,8 +421,8 @@ dd {
   }
   .sidebar small {
     margin-left: auto;
-    font-size: 14px;
-    color: var(--secondary);
+    font-size: var(--detail);
+    color: var(--text-secondary);
   }
   main {
     padding: calc(36px + env(safe-area-inset-top)) max(3.5%, env(safe-area-inset-right))
@@ -462,10 +466,10 @@ dd {
   }
   .sidebar a:not([aria-current], .brand):hover,
   .rows a:hover {
-    background: var(--border);
+    background: var(--separator);
   }
-  button:hover {
-    opacity: 0.8;
+  button:enabled:hover {
+    filter: brightness(0.96);
   }
 }
 @media (prefers-reduced-motion: reduce) {

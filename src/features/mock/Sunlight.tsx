@@ -1,3 +1,6 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
+import { notices } from './messages'
 export default function Sunlight() {
-  return <p>Demo only. Location is not requested.</p>
+  const { locale } = useLanguage()
+  return <p>{notices.sunlight[locale]}</p>
 }

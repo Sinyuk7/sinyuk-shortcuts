@@ -162,3 +162,5 @@ vite.config.ts.timestamp-*
 
 
 /output
+/test-results/
+/playwright-report/
