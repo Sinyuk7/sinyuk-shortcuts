@@ -52,6 +52,7 @@ export default function Page() {
         {[true, false].map((k) => (
           <Field
             key={String(k)}
+            optional={k !== d.kelvin}
             label={k ? kelvin : mired}
             unit={k ? 'K' : 'Mired'}
             step={k ? 100 : 1}
@@ -88,6 +89,7 @@ export default function Page() {
                 r.filter ? `${r.filter.name} (${signed(r.filter.shift)} Mired)` : '–',
               ],
               [tr('Estimated result', '预计色温'), r.estimate ? `${fmt(r.estimate, 0)} K` : '–'],
+              [tr('Difference from target', '与目标温差'), r.difference === null ? '–' : `${signed(Math.round(r.difference))} K`],
             ]
           : []
       }

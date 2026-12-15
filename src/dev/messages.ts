@@ -17,6 +17,10 @@ const en = {
   shortcuticon: 'Shortcut icon',
   previewsize: 'Preview size',
   width: 'Width',
+  instrument: 'Instrument',
+  narrow: 'Narrow display',
+  change: 'Light change',
+  distance: 'Distance',
 }
 export const gallery = {
   en,
@@ -38,5 +42,9 @@ export const gallery = {
     shortcuticon: '工具图标',
     previewsize: '预览尺寸',
     width: '宽度',
+    instrument: '仪器式计算',
+    narrow: '窄屏显示',
+    change: '光量变化',
+    distance: '距离',
   },
 } satisfies Localized<typeof en>

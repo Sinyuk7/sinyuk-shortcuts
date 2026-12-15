@@ -3,6 +3,10 @@ import { standard, nearestAperture } from '../../shared/photo'
 import { adjust, difference, equivalent, ratio, shutter } from './math'
 const s = { n: 8, t: 1 / 125, iso: 100, nd: 0 }
 it('distinguishes exact, standard and directional readings', () => {
+  expect(adjust(8, 1)?.result).toBeCloseTo(11.31)
+  expect(adjust(8, 4/3)?.result).toBeCloseTo(12.70)
+  expect(difference(8, 4)).toMatchObject({contrast:4,ev:-2})
+  expect(difference(8, 5.6)?.contrast).toBeCloseTo(2.04)
   expect(adjust(9, -1)?.result).toBeCloseTo(6.364, 3)
   expect(nearestAperture(adjust(8, 1)!.result)).toBe('11')
   expect(difference(8, 4.5)?.ev).toBeCloseTo(-1.66)

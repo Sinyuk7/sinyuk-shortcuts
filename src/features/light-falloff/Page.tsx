@@ -68,6 +68,7 @@ export default function Page() {
             change={(end) => update({ end })}
           />
           <Field
+            optional
             label={tr('Initial reading (optional)', '原测光值（可选）')}
             unit="F"
             value={d.n}

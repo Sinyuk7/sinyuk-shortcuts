@@ -22,5 +22,6 @@ export function correct(source: number, target: number) {
   const filter = filters
     .filter((f) => shift * f.shift > 0 && convert(from + f.shift) !== null)
     .sort((a, b) => Math.abs(a.shift - shift) - Math.abs(b.shift - shift))[0]
-  return { from, to, shift, filter, estimate: filter ? convert(from + filter.shift) : null }
+  const estimate = filter ? convert(from + filter.shift) : null
+  return { from, to, shift, filter, estimate, difference: estimate === null ? null : estimate - target }
 }

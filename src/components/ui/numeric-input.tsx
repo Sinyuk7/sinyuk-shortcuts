@@ -8,39 +8,48 @@ interface Props {
   label: string
   unit: string
   draft: string
+  displayDraft?: string
   onChange: (draft: string) => void
   precision: number
   instrument?: boolean
   presets?: string[]
   move?: (direction: number) => void
   signed?: boolean
-  invalidValue?: boolean
+  disabled?: boolean
+  accessibleLabel?: string
+  validate?: (draft: string) => string | undefined
 }
 
 export function NumericInput({
   label,
   unit,
   draft,
+  displayDraft,
   onChange,
   precision,
   instrument,
   presets,
   move,
   signed,
-  invalidValue,
+  disabled,
+  accessibleLabel = label,
+  validate,
 }: Props) {
   const { t, locale } = useLanguage()
-  const id = useId()
-  const invalid = draft !== '' && decimal(draft, precision) === null
+  const inputId = useId(),
+    errorId = useId()
+  const errorText = validate ? validate(draft) : draft !== '' && decimal(draft, precision) === null ? t.decimal(precision) : undefined
+  const invalid = Boolean(errorText)
+  const shownDraft = displayDraft ?? draft
   if (instrument) {
     const zh = locale === 'zh-Hans',
-      menu = `${label} · ${zh ? '预设' : 'Presets'}`
+      menu = `${accessibleLabel} · ${zh ? '预设' : 'Presets'}`
     function step(direction: number) {
       const Icon = direction < 0 ? Minus : Plus
-      const name = `${direction < 0 ? (zh ? '减少' : 'Decrease') : zh ? '增加' : 'Increase'} ${label}`
+      const name = `${direction < 0 ? (zh ? '减少' : 'Decrease') : zh ? '增加' : 'Increase'} ${accessibleLabel}`
       return (
         move && (
-          <button type="button" title={name} aria-label={name} onClick={() => move(direction)}>
+          <button disabled={disabled} type="button" title={name} aria-label={name} onClick={() => move(direction)}>
             <Icon size={20} />
           </button>
         )
@@ -48,15 +57,18 @@ export function NumericInput({
     }
     return (
       <div className="reading">
-        <label htmlFor={id}>{label}</label>
+        <label htmlFor={inputId}>{label}</label>
         <div className="dial">
           {step(-1)}
           <Input
-            className={draft.length > 5 ? 'wide-draft' : undefined}
-            id={id}
+            className={shownDraft.length > 5 ? 'wide-draft' : undefined}
+            id={inputId}
+            disabled={disabled}
             inputMode={signed ? 'text' : 'decimal'}
-            value={draft}
-            aria-invalid={invalidValue ?? invalid}
+            value={shownDraft}
+            aria-label={accessibleLabel}
+            aria-invalid={invalid}
+            aria-describedby={errorText ? errorId : undefined}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
               if (move && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
@@ -70,7 +82,7 @@ export function NumericInput({
           {presets && (
             <div className="preset" title={menu}>
               <ChevronDown size={18} />
-              <select aria-label={menu} value="" onChange={(e) => onChange(e.target.value)}>
+              <select disabled={disabled} aria-label={menu} value="" onChange={(e) => onChange(e.target.value)}>
                 <option disabled value="">
                   {menu}
                 </option>
@@ -83,25 +95,33 @@ export function NumericInput({
             </div>
           )}
         </div>
+        {errorText && (
+          <p id={errorId} className="field-error" aria-live="polite">
+            {errorText}
+          </p>
+        )}
       </div>
     )
   }
   return (
     <div>
-      <label className="number-field">
+      <label className="number-field" htmlFor={inputId}>
         {label}
         <Input
+          id={inputId}
+          disabled={disabled}
           inputMode="decimal"
-          value={draft}
+          value={shownDraft}
+          aria-label={accessibleLabel}
           aria-invalid={invalid}
-          aria-describedby={invalid ? id : undefined}
+          aria-describedby={errorText ? errorId : undefined}
           onChange={(e) => onChange(e.target.value)}
         />
         <span>{unit}</span>
       </label>
-      {invalid && (
-        <p id={id} role="alert">
-          {t.decimal(precision)}
+      {errorText && (
+        <p id={errorId} role="alert">
+          {errorText}
         </p>
       )}
     </div>

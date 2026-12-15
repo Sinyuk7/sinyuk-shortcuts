@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest'
 import { combine } from './math'
 it('adds intensities and handles residuals', () => {
+  expect(combine([8,5.6,4])).toMatchObject({value:expect.closeTo(10.55)})
+  expect(combine([8,5.6,4],12)).toMatchObject({value:expect.closeTo(5.71)})
+  expect(combine([8,5.6,4],8)).toBe('exceeded')
   for (const [a, b, value] of [
     [8, 5.6, 9.77],
     [8, 8, 11.31],

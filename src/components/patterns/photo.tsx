@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Copy, RotateCcw } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageProvider'
 import { readDraft, saveDraft } from '../../platform/storage'
 import { copyText } from '../../platform/clipboard'
 import { Button, KeyValueRow, ResultDisplay, Segments } from '../ui/controls'
 import { NumericInput } from '../ui/numeric-input'
-import { decimal } from '../ui/decimal'
+import { decimal, numberDraft } from '../ui/decimal'
 import { Calculator } from './pages'
 
 export const num = (text: string) => decimal(text, 20) ?? NaN
@@ -36,7 +36,10 @@ export function useDraft<T extends object>(id: string, defaults: T, valid: (draf
     set(next)
     mark(saveDraft(id, next))
   }
-  return { d, update, actions: { saved, reset: () => update(defaults) } }
+  return { d, update, actions: { saved, reset: () => {
+    set(defaults)
+    mark(saveDraft(id, defaults))
+  } } }
 }
 export function Modes({
   labels,
@@ -67,7 +70,11 @@ export function Field({
   sign = false,
   move,
   step,
-  invalid,
+  optional,
+  nonnegative,
+  stepped,
+  accessibleLabel,
+  validate,
 }: {
   label: string
   unit: string
@@ -77,8 +84,21 @@ export function Field({
   sign?: boolean
   move?: (direction: number) => void
   step?: number
-  invalid?: boolean
+  optional?: boolean
+  nonnegative?: boolean
+  stepped?: boolean
+  accessibleLabel?: string
+  validate?: (value: string) => string | undefined
 }) {
+  const { tr } = usePhoto()
+  const { t } = useLanguage()
+  function validateNumber(text: string) {
+    if (optional && text === '') return
+    const n = num(text)
+    if (!Number.isFinite(n)) return t.decimal(20)
+    if (nonnegative) return n < 0 ? tr('Enter 0 or more.', '请输入大于或等于 0 的数。') : undefined
+    if (!sign && n <= 0) return tr('Enter a value greater than 0.', '请输入大于 0 的数。')
+  }
   function increment(dir: number) {
     const next = Number((num(value) + dir * step!).toFixed(10))
     if (Number.isFinite(next) && (sign || next > 0)) change(String(next))
@@ -94,7 +114,9 @@ export function Field({
       presets={presets}
       signed={sign}
       move={move ?? (step ? increment : undefined)}
-      invalidValue={invalid}
+      displayDraft={stepped ? numberDraft(num(value), 3) : undefined}
+      accessibleLabel={accessibleLabel}
+      validate={validate ?? validateNumber}
     />
   )
 }
@@ -177,6 +199,7 @@ export function Photo({
   actions,
   notice,
   hint,
+  compact = false,
 }: {
   modes: ReactNode
   secondary?: ReactNode
@@ -188,25 +211,42 @@ export function Photo({
   actions: { saved: boolean; reset: () => void }
   notice?: string
   hint?: string
+  compact?: boolean
 }) {
   const { tr } = usePhoto()
+  const resultRef = useRef<HTMLOutputElement>(null)
+  const [pastResult, setPastResult] = useState(false)
+  useEffect(() => {
+    if (!compact) return
+    const sync = () => setPastResult((resultRef.current?.getBoundingClientRect().bottom ?? 1) <= 0)
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    return () => {
+      window.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+    }
+  }, [compact])
   return (
     <Calculator instrument>
-      {modes}
-      <ResultDisplay
-        label={label}
-        secondary={
-          value ? (
-            secondary
-          ) : (
-            <span role="status">
-              {notice ?? tr('Check the values and range.', '请检查输入值和范围。')}
-            </span>
-          )
-        }
-      >
-        {value ?? '–'}
-      </ResultDisplay>
+      {compact && <div className="compact-result" aria-hidden="true" hidden={!pastResult}><span>{label}</span><strong>{value ?? '–'}</strong></div>}
+      <div className="instrument-heading">
+        {modes}
+      </div>
+        <ResultDisplay
+          outputRef={resultRef}
+          label={label}
+          secondary={
+            value ? (
+              secondary
+            ) : (
+              <span role="status">
+                {notice ?? tr('Check the values and range.', '请检查输入值和范围。')}
+              </span>
+            )
+          }
+        >
+          {value ?? '–'}
+        </ResultDisplay>
       <div className="parameters">{children}</div>
       {value && !!rows?.length && (
         <dl className="metrics">

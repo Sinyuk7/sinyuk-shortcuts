@@ -8,7 +8,8 @@ import {
   useDraft,
   usePhoto,
 } from '../../components/patterns/photo'
-import { apertures, standard, nearestAperture } from '../../shared/photo'
+import { advance, apertures, standard, nearestAperture, validAdjustment, type Adjustment } from '../../shared/photo'
+import { numberDraft } from '../../components/ui/decimal'
 import { adjust, difference, ratio, equivalent, shutter, isos, speeds } from './math'
 const defaults = {
   mode: 0,
@@ -30,8 +31,10 @@ const defaults = {
   newNd: '0',
   alternate: { a: '8', b: '5.6', n: '8', newN: '4' },
 }
-function valid(d: typeof defaults) {
+type Draft = typeof defaults & { adjustment?: Adjustment }
+function valid(d: Draft) {
   return (
+    validAdjustment(d.adjustment) &&
     [0, 1, 2].includes(d.mode) &&
     [0, 1, 2].includes(d.solve) &&
     [0, 1, 2, 3].includes(d.step) &&
@@ -47,7 +50,7 @@ function valid(d: typeof defaults) {
 }
 export default function Page() {
   const { tr, fmt, signed, f, nearest } = usePhoto(),
-    { d, update, actions } = useDraft('exposure', defaults, valid)
+    { d, update, actions } = useDraft<Draft>('exposure', defaults, valid)
   const modes = (
     <Modes
       labels={[tr('Adjust', '调档'), tr('Difference', '档位差'), tr('Equivalent', '等效曝光')]}
@@ -82,19 +85,11 @@ export default function Page() {
   }
   const exact = tr('Exact', '精确值')
   if (d.mode === 0) {
-    const r = adjust(read(d.a), num(d.ev)),
-      steps = [1, 2, 3, 10]
+    const r = adjust(read(d.a), num(d.ev))
     const move = (sign: number) => {
-      const value = num(d.ev) + sign / steps[d.step]!
-      if (Number.isFinite(value)) {
-        const rounded = Number(value.toFixed(14))
-        update({
-          ev:
-            Math.abs(rounded - Math.round(rounded)) < 1e-12
-              ? String(Math.round(rounded))
-              : rounded.toFixed(14).replace(/0+$/, '').replace(/\.$/, ''),
-        })
-      }
+      const adjustment = advance(num(d.ev), d.adjustment, d.step, sign)
+      const value = adjustment.base + adjustment.ticks / 30
+      if (Number.isFinite(value)) update({ev: numberDraft(value), adjustment})
     }
     return (
       <Photo
@@ -120,7 +115,8 @@ export default function Page() {
           unit="EV"
           value={d.ev}
           move={move}
-          change={(ev) => update({ ev })}
+          stepped={!!d.adjustment}
+          change={(ev) => update({ ev, adjustment: undefined })}
         />
         <Steps index={d.step} change={(step) => update({ step })} />
       </Photo>
@@ -171,6 +167,10 @@ export default function Page() {
         ) : (
           <>
             {type}
+            <details>
+              <summary>{tr('Why do the ratios differ?', '为什么光比不同？')}</summary>
+              <p>{tr('Exact F uses the entered decimal. Standard uses the ideal stop value, so f/5.6 counts as f/5.657.', '精确 F 值按输入的小数计算。标准档位按理想值计算，例如 f/5.6 对应约 f/5.657。')}</p>
+            </details>
             {aperture('A', 'a')}
             {aperture('B', 'b')}
           </>
@@ -188,6 +188,7 @@ export default function Page() {
   const show = (x: string) => (solve === 'n' ? `f/${x}` : solve === 't' ? `${x} s` : `ISO ${x}`)
   return (
     <Photo
+      compact
       modes={modes}
       actions={actions}
       label={labels[d.solve]!}
@@ -235,7 +236,7 @@ export default function Page() {
                 sign
                 label={labels[1]!}
                 unit="s"
-                invalid={!Number.isFinite(shutter(target ? d.newT : d.t))}
+                validate={(x) => Number.isFinite(shutter(x)) && shutter(x)>0 ? undefined : tr('Enter positive seconds or a fraction such as 1/125.', '请输入正秒数或分数，例如 1/125。')}
                 presets={speeds}
                 value={target ? d.newT : d.t}
                 change={(t) => update(target ? { newT: t } : { t })}
@@ -256,6 +257,7 @@ export default function Page() {
       <details>
         <summary>{`ND · ${d.nd} → ${d.newNd} EV`}</summary>
         <Field
+          nonnegative
           label={tr('Original ND', '原始 ND')}
           unit="EV"
           presets={['0', '1', '2', '3', '6', '10']}
@@ -263,6 +265,7 @@ export default function Page() {
           change={(nd) => update({ nd })}
         />
         <Field
+          nonnegative
           label={tr('Target ND', '目标 ND')}
           unit="EV"
           presets={['0', '1', '2', '3', '6', '10']}

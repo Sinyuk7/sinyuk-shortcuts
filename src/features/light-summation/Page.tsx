@@ -1,13 +1,21 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Steps } from '../../components/patterns/photo'
-import { stopsToLight } from '../../shared/photo'
+import { numberDraft } from '../../components/ui/decimal'
 import { Input } from '../../components/ui/input'
 import { Button } from '../../components/ui/controls'
-import { Field, Modes, Photo, num, useDraft, usePhoto } from '../../components/patterns/photo'
-import { nearestAperture } from '../../shared/photo'
+import { Field, Modes, Photo, Steps, num, useDraft, usePhoto } from '../../components/patterns/photo'
+import { advance, nearestAperture, stopsToLight, validAdjustment, type Adjustment } from '../../shared/photo'
 import { combine } from './math'
-const defaults = {
+type Light = { name: string; n: string; on: boolean; adjustment?: Adjustment }
+function nextName(lights: Light[]) {
+  const names = new Set(lights.map(l => l.name.trim().toUpperCase()))
+  for (let i = 1; ; i++) {
+    let name = ''
+    for (let n = i; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + (n - 1) % 26) + name
+    if (!names.has(name)) return name
+  }
+}
+const defaults: {mode:number;target:string;lights:Light[]} = {
   mode: 0,
   target: '12',
   lights: [
@@ -22,7 +30,7 @@ function valid(d: typeof defaults) {
     Array.isArray(d.lights) &&
     d.lights.every(
       (l) =>
-        l && typeof l.name === 'string' && typeof l.n === 'string' && typeof l.on === 'boolean',
+        l && typeof l.name === 'string' && typeof l.n === 'string' && typeof l.on === 'boolean' && validAdjustment(l.adjustment),
     )
   )
 }
@@ -47,6 +55,7 @@ export default function Page() {
             : undefined
   return (
     <Photo
+      compact
       actions={{
         ...actions,
         reset: () => {
@@ -88,7 +97,7 @@ export default function Page() {
         const share = r?.shares[active.indexOf(l)]
         const edit = (patch: Partial<typeof l>) =>
           update({ lights: d.lights.map((old, j) => (i === j ? { ...old, ...patch } : old)) })
-        const id = `${light} ${i + 1}`,
+        const id = `${light} ${i + 1}${l.name.trim() ? ` · ${l.name.trim()}` : ''}`,
           remove = `${tr('Remove', '删除')} ${id}`
         return (
           <div key={i} role="group" aria-label={id} className="min-w-0 py-1">
@@ -119,23 +128,24 @@ export default function Page() {
             </div>
             <Field
               label={tr('Reading', '测光值')}
+              accessibleLabel={`${tr('Reading', '测光值')} · ${id}`}
               move={(dir) => {
-                const n = num(l.n) * stopsToLight(dir / (2 * [1, 2, 3, 10][step]!))
-                if (n >= 1e-6 && n < 1e20) edit({ n: String(+n.toFixed(8)) })
+                const adjustment = advance(num(l.n), l.adjustment, step, dir)
+                const n = adjustment.base * stopsToLight(adjustment.ticks / 60)
+                if (n >= 1e-6 && n < 1e20) edit({ n: numberDraft(n), adjustment })
               }}
               unit="F"
               presets={presets}
               value={l.n}
-              change={(n) => edit({ n })}
+              stepped={!!l.adjustment}
+              change={(n) => edit({ n, adjustment: undefined })}
             />
           </div>
         )
       })}
       <Button
         onClick={() => {
-          let i = d.lights.length
-          while (d.lights.some((l) => l.name === String(i + 1))) i++
-          update({ lights: [...d.lights, { name: String(i + 1), n: '4', on: true }] })
+          update({ lights: [...d.lights, { name: nextName(d.lights), n: '4', on: true }] })
         }}
       >
         <Plus size={18} />

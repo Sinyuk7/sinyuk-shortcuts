@@ -13,7 +13,17 @@ Use positive values. Positive shifts warm the source (CTO); negative shifts cool
 ## Formulas
 
 ```math
-M=10^6/K,\quad \Delta M=M_t-M_s,\quad K'=10^6/(M_s+M_{gel})
+M=10^6/K
+```
+
+**Correction** · Subtract source Mired Mₛ from target Mired Mₜ. Add the chosen gel shift to Mₛ to estimate K′. A negative difference means the estimate is below the target Kₜ.
+
+```math
+\Delta M=M_t-M_s,\quad K'=10^6/(M_s+M_{gel})
+```
+
+```math
+\Delta K=K'-K_t
 ```
 
 ## Examples

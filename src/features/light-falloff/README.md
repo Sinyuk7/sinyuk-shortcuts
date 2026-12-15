@@ -12,12 +12,20 @@ Distances in metres give remaining light, change in EV and opposite power compen
 
 ## Formulas
 
+**Distance change** · Divide the original distance d₁ by the new distance d₂ to get r. L is the remaining light fraction, N₁ and N₂ are the meter readings, and P restores the original light level.
+
 ```math
 r=d_1/d_2,\quad L=r^2,\quad N_2=N_1r
 ```
 
 ```math
-\Delta=\log_2 L,\quad P=1/L,\quad d_2=d_1 2^{-\Delta/2}
+\Delta=\log_2 L,\quad P=1/L
+```
+
+**Target falloff** · Use the desired change Δ in EV to find the new distance d₂.
+
+```math
+d_2=d_1 2^{-\Delta/2}
 ```
 
 ## Examples

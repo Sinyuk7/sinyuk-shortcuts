@@ -14,9 +14,19 @@ Exact F uses the typed decimal, not tenths of a stop. Standard uses ideal third 
 
 ## Formulas
 
+**Adjust** · Start with meter reading N₁. A light change of Δ stops gives N₂.
+
 ```math
-N_2=N_1 2^{\Delta/2},\quad \Delta=2\log_2(B/A)
+N_2=N_1 2^{\Delta/2}
 ```
+
+**Difference** · Compare readings A and B. A positive Δ means B is brighter.
+
+```math
+\Delta=2\log_2(B/A)
+```
+
+**Equivalent** · Keep exposure E constant as aperture N, time t in seconds, ISO or ND in stops changes. EV100 describes the original setup before ND.
 
 ```math
 E\propto ISO\,t\,2^{-ND}/N^2

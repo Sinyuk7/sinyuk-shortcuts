@@ -6,6 +6,7 @@ import { Button, KeyValueRow, ResultDisplay, Segments } from '../components/ui/c
 import { NumericInput } from '../components/ui/numeric-input'
 import { decimal } from '../components/ui/decimal'
 import { Input } from '../components/ui/input'
+import { Field } from '../components/patterns/photo'
 
 export default function Gallery() {
   const { locale } = useLanguage()
@@ -14,6 +15,8 @@ export default function Gallery() {
   const [count, setCount] = useState(0)
   const [size, setSize] = useState(160)
   const [reading, change] = useState('2')
+  const [long, setLong] = useState('1.33333333333333')
+  const [distance, setDistance] = useState('0')
   const mm = decimal(draft, 2)
   return (
     <div className="grid gap-6 [&_h2]:mb-3">
@@ -121,7 +124,7 @@ export default function Gallery() {
         />
       </section>
       <section>
-        <h2>{locale === 'en' ? 'Instrument' : '仪器式计算'}</h2>
+        <h2>{m.instrument}</h2>
         <Calculator instrument>
           <ResultDisplay label={m.width} secondary={'mm'}>
             {decimal(reading, 2) ?? '–'}
@@ -137,6 +140,16 @@ export default function Gallery() {
             move={(dir) => change(String(Math.max(0, (decimal(reading, 2) ?? 0) + dir)))}
           />
         </Calculator>
+        <div className="mx-auto mt-4 max-w-72">
+          <Calculator instrument>
+            <ResultDisplay label={m.narrow}>{'12,345,678.901 EV'}</ResultDisplay>
+            <div className="parameters">
+              <Field sign label={m.change} value={long} unit="EV" step={0.1} change={setLong}/>
+              <Field label={m.distance} value={distance} unit="m" change={setDistance} step={1} presets={['1','2','4']}/>
+              <NumericInput instrument disabled label={m.unavailable} unit="K" draft="5600" precision={0} onChange={()=>{}}/>
+            </div>
+          </Calculator>
+        </div>
       </section>
     </div>
   )

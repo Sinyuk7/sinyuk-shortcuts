@@ -19,7 +19,7 @@ import { Input } from '../components/ui/input'
 import { appearances, readAppearance, saveAppearance, type Appearance } from '../platform/storage'
 import { capabilities } from '../platform/capabilities'
 import { categories, filterTools, toolPath, tools, type Tool } from './registry'
-import { Update } from './Update'
+import { Update, type OfflineState } from './Update'
 import { Help } from './Help'
 
 const categoryIds = Object.keys(categories) as Category[]
@@ -89,16 +89,28 @@ function ToolPage({ tool }: { tool: Tool }) {
   )
 }
 function Preferences({
+  offline,
   value,
   change,
   saved,
 }: {
+  offline: OfflineState
   value: Appearance
   change: (v: Appearance) => void
   saved: boolean
 }) {
   const { t, locale, preference, saved: languageSaved, change: setLanguage } = useLanguage()
   const support = capabilities()
+  const [online,setOnline] = useState(navigator.onLine)
+  useEffect(()=>{
+    const sync = () => setOnline(navigator.onLine)
+    window.addEventListener('online',sync)
+    window.addEventListener('offline',sync)
+    return ()=>{
+      window.removeEventListener('online',sync)
+      window.removeEventListener('offline',sync)
+    }
+  },[])
   return (
     <>
       <PageHeader title={t.settings} />
@@ -149,6 +161,12 @@ function Preferences({
           ))}
         </dl>
         <p>{t.supportNote}</p>
+        <h2>{t.offlineAccess}</h2>
+        <dl className="grouped" aria-live="polite">
+          <KeyValueRow label={t.coreFiles} value={t[support.offline === 'available' ? offline : support.offline]} />
+          <KeyValueRow label={t.connection} value={online ? t.connected : t.disconnected} />
+        </dl>
+        <p>{t.cacheNote}</p>
       </div>
     </>
   )
@@ -163,6 +181,7 @@ export default function App() {
   const returnPath = settings && (activeTool || galleryOpen) ? activePath : '/'
   const home = pathname === '/'
   const [appearance, setAppearance] = useState(readAppearance)
+  const [offline,setOffline] = useState<OfflineState>('unconfirmed')
   const [saved, setSaved] = useState(true)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<Category | ''>('')
@@ -366,6 +385,7 @@ export default function App() {
         </div>
         {settings && (
           <Preferences
+            offline={offline}
             value={appearance}
             saved={saved}
             change={(v) => {
@@ -375,7 +395,7 @@ export default function App() {
           />
         )}
       </main>
-      {import.meta.env.PROD && <Update />}
+      {import.meta.env.PROD && <Update onOffline={setOffline}/>}
     </>
   )
 }

@@ -71,9 +71,39 @@
 .number-field span {
   color: var(--text-secondary);
 }
-[role='alert'] {
+[role='alert'],
+.field-error {
   color: var(--destructive);
   font-size: var(--detail);
+}
+.field-error {
+  flex-basis: 100%;
+  padding-block: var(--space-1);
+}
+.compact-result:not([hidden]) {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 1;
+  pointer-events: none;
+  margin-bottom: calc(-1 * (var(--target) + var(--space-3)));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  height: var(--target);
+  background: var(--surface);
+  border-bottom: 1px solid var(--separator);
+  font-size: var(--detail);
+  pointer-events: none;
+}
+.compact-result strong {
+  color: var(--text-primary);
+  font-size: var(--section);
+  overflow-wrap: anywhere;
+}
+.instrument :is(input, select, button, summary) {
+  scroll-margin-block: calc(var(--target) + var(--space-3) + env(safe-area-inset-top));
 }
 .preview {
   display: grid;
@@ -217,6 +247,7 @@
   color: var(--text-secondary);
 }
 .dial input {
+  margin-inline: var(--space-1);
   width: 100%;
   max-width: 10rem;
   text-align: center;

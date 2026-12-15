@@ -1,7 +1,8 @@
 import { useLanguage } from '../i18n/LanguageProvider'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useEffect, useRef, useState } from 'react'
-export function Update() {
+export type OfflineState = 'unconfirmed' | 'preparing' | 'prepared' | 'setupFailed'
+export function Update({onOffline}: {onOffline:(state:OfflineState)=>void}) {
   const { t } = useLanguage()
   const [phase, setPhase] = useState<'idle' | 'updating' | 'stalled'>('idle')
   const reloading = useRef(false)
@@ -18,8 +19,33 @@ export function Update() {
   } = useRegisterSW({
     onNeedReload: reload,
     onRegisteredSW: (_, reg) => setRegistration(reg),
-    onRegisterError: () => setFailed(true),
+    onOfflineReady: () => onOffline('prepared'),
+    onRegisterError: () => {
+      onOffline('setupFailed')
+      setFailed(true)
+    },
   })
+  useEffect(() => {
+    if (!registration) return
+    let worker: ServiceWorker | null
+    function report() {
+      if (registration?.active?.state === 'activated' || worker?.state === 'installed' || worker?.state === 'activated' || worker?.state === 'activating') onOffline('prepared')
+      else if (worker?.state === 'redundant') onOffline('setupFailed')
+      else onOffline(worker ? 'preparing' : 'unconfirmed')
+    }
+    function observe() {
+      worker?.removeEventListener('statechange',report)
+      worker = registration!.installing ?? registration!.waiting ?? registration!.active
+      worker?.addEventListener('statechange',report)
+      report()
+    }
+    observe()
+    registration.addEventListener('updatefound',observe)
+    return ()=>{
+      registration.removeEventListener('updatefound',observe)
+      worker?.removeEventListener('statechange',report)
+    }
+  },[registration,onOffline])
   useEffect(() => {
     if (!registration) return
     function check() {

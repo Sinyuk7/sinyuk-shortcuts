@@ -1,5 +1,16 @@
 export const positive = (x: number) => Number.isFinite(x) && x > 0
 export const stopsToLight = (ev: number) => 2 ** ev
+// 30 ticks per EV represents all four step sizes exactly, even when mixed.
+export type Adjustment = { base: number; ticks: number }
+export function validAdjustment(value?: Adjustment) {
+  return value === undefined || (value != null && Number.isFinite(value.base) && Number.isSafeInteger(value.ticks))
+}
+export function advance(base: number, previous: Adjustment | undefined, step: number, direction: number) {
+  return {
+    base: previous?.base ?? base,
+    ticks: (previous?.ticks ?? 0) + direction * [30, 15, 10, 3][step]!,
+  }
+}
 export const apertures =
   '1 1.1 1.2 1.4 1.6 1.8 2 2.2 2.5 2.8 3.2 3.5 4 4.5 5 5.6 6.3 7.1 8 9 10 11 13 14 16 18 20 22 25 29 32 36 40 45 51 57 64'.split(
     ' ',

@@ -6,3 +6,10 @@ export function decimal(draft: string, precision: number) {
   const digits = normalized.split('.')[1]?.length ?? 0
   return Number.isFinite(value) && digits <= precision ? value : null
 }
+
+export function numberDraft(value: number, precision = 20) {
+  return value.toLocaleString('en-US', {
+    maximumFractionDigits: Math.abs(value) < 10 ** -precision ? 20 : precision,
+    useGrouping: false,
+  })
+}

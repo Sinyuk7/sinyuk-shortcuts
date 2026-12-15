@@ -12,6 +12,8 @@ Exact F readings give a combined reading and percentage shares, or the required 
 
 ## Formulas
 
+**Combine lights** · Square each active reading Nᵢ to sum relative light S. N is the combined reading and pᵢ is each light’s share.
+
 ```math
 S=\sum_i N_i^2,\quad N=\sqrt S,\quad p_i=N_i^2/S
 ```

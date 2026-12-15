@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 
 export function Button({ primary, ...props }: ComponentProps<'button'> & { primary?: boolean }) {
   return <button type="button" className={primary ? 'action primary' : 'action'} {...props} />
@@ -13,10 +13,12 @@ export function Segments({ label, children }: { label: string; children: ReactNo
 }
 
 export function ResultDisplay({
+  outputRef,
   label,
   children,
   secondary,
 }: {
+  outputRef?: Ref<HTMLOutputElement>
   label: string
   children: ReactNode
   secondary?: ReactNode
@@ -25,6 +27,7 @@ export function ResultDisplay({
     <div className="result">
       <span>{label}</span>
       <output
+        ref={outputRef}
         aria-label={label}
         className={typeof children === 'string' && children.length > 10 ? 'long-value' : undefined}
       >
