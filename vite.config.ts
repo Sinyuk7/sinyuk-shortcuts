@@ -35,6 +35,17 @@ export default defineConfig({
         ],
       },
       workbox: {
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/false-color-[\w.-]+\.gz$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'false-color-luts',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 4 },
+            },
+          },
+        ],
         globPatterns: ['**/*.{js,css,html,png}'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',

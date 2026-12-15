@@ -4,6 +4,8 @@ A personal, installable toolbox for iPhone, iPad and Mac. Hello World (`/tools/h
 
 ## Local development
 
+[False Color](src/features/false-color/README.md) (`/tools/false-color`) analyzes local photos. Open Classic with each precision online before offline use. **Confirm LUT redistribution rights before publishing any build.**
+
 Use Node **22.23+** (tested on 22.23.4) and pnpm **11.7.0**. Use the project package manager, not a second lockfile.
 
 ```sh

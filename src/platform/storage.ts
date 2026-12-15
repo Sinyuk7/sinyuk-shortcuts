@@ -3,7 +3,7 @@ import { locales, type LanguagePreference } from '../i18n/locale'
 export const appearances = ['System', 'Light', 'Dark'] as const
 export type Appearance = (typeof appearances)[number]
 const key = 'sinyuk.appearance'
-function read<T extends string>(key: string, options: readonly T[], fallback: T): T {
+export function read<T extends string>(key: string, options: readonly T[], fallback: T): T {
   try {
     const value = window.localStorage.getItem(key)
     return options.find((x) => x === value) ?? fallback
@@ -11,7 +11,7 @@ function read<T extends string>(key: string, options: readonly T[], fallback: T)
     return fallback
   }
 }
-function save(key: string, value: string) {
+export function save(key: string, value: string) {
   try {
     window.localStorage.setItem(key, value)
     return true

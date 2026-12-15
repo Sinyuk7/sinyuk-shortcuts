@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { PageHeader } from '../components/patterns/pages'
+import { WorkspaceHeader } from '../components/patterns/workspace'
 import { KeyValueRow, Segments, Button } from '../components/ui/controls'
 import { Link, Route, Routes, useLocation } from 'react-router'
 import { ChevronLeft, LayoutGrid, List, Search, Settings, SearchX, Check } from 'lucide-react'
@@ -32,30 +33,52 @@ function Failure() {
     </div>
   )
 }
-class Boundary extends Component<{ children: ReactNode }> {
+class Boundary extends Component<{ children: ReactNode; fallback?: ReactNode }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
   render() {
-    return this.state.failed ? <Failure /> : this.props.children
+    return this.state.failed ? (this.props.fallback ?? <Failure />) : this.props.children
   }
 }
 function ToolPage({ tool }: { tool: Tool }) {
   const { locale, t } = useLanguage()
+  const title = tool.name[locale]
+  const loading = (
+    <p data-loading role="status">
+      {t.loading}
+    </p>
+  )
   return (
     <>
-      <PageHeader title={tool.name[locale]}>
-        {tool.help && <Help key={locale} load={tool.help[locale]} title={tool.name[locale]} />}
-      </PageHeader>
+      {!tool.workspace && (
+        <PageHeader title={title}>
+          {tool.help && <Help key={locale} load={tool.help[locale]} title={title} />}
+        </PageHeader>
+      )}
       <div data-tool={tool.id} className={tool.demo ? 'center' : undefined}>
         {tool.demo && <tool.icon size={48} className="text-accent" />}
-        <Boundary>
+        <Boundary
+          fallback={
+            tool.workspace ? (
+              <>
+                <WorkspaceHeader title={title} />
+                <Failure />
+              </>
+            ) : undefined
+          }
+        >
           <Suspense
             fallback={
-              <p data-loading role="status">
-                {t.loading}
-              </p>
+              tool.workspace ? (
+                <>
+                  <WorkspaceHeader title={title} />
+                  {loading}
+                </>
+              ) : (
+                loading
+              )
             }
           >
             <tool.Page />
@@ -229,8 +252,11 @@ export default function App() {
           {t.settings}
         </Link>
       </aside>
-      <main tabIndex={-1}>
-        {!home && (
+      <main
+        tabIndex={-1}
+        className={!settings && activeTool?.workspace ? 'workspace-main' : undefined}
+      >
+        {!home && (settings || !activeTool?.workspace) && (
           <Link className="back" to={returnPath} replace={returnPath !== '/'}>
             <ChevronLeft />
             {returnPath === '/' ? title : (activeTool?.name[locale] ?? t.designSystem)}

@@ -15,6 +15,11 @@ Place repeating controls in named groups with their own contribution and state. 
 | Calculator | One column, named ResultDisplay and related actions | Centered, 36rem maximum                           |
 | Converter  | Source then target, labels and units visible        | Equal columns from 700px, 36rem maximum           |
 | Workspace  | Preview first, inspector below                      | From 1000px, flexible preview and 17rem inspector |
+| Image workspace | Compact navigation, canvas and bottom controls | Same content-first layout with library sidebar when it fits |
+
+Use [False Color](../src/features/false-color/README.md) as the image-workspace reference. The registry entry opts into compact navigation. A tool uses `WorkspaceHeader` for its title, return link and contextual actions, including during lazy loading and recovery. Before an image is loaded, show one import action and place source choices in a sheet. Once loaded, give the canvas the remaining viewport and put repeat observation controls beside or below it. Keep export, replacement and settings reachable from the header. Use `WorkspaceSheet` for secondary choices, with a named dialog, Escape and focus restoration. A failed replacement should leave the current image available.
+
+On compact landscape layouts, move observation controls alongside the image when this preserves preview height. Honor device safe areas and maintain 44px targets. Check the actual photo, controls and responsive geometry in both appearances and interface languages.
 
 Use Calculator for exposure or distance. Compute immediately, without a Calculate button. For conversions keep one authoritative draft, switch source on edit for bidirectional flows, and round only for display. `NumericInput` takes a string draft, unit and precision. `decimal` accepts dot or comma, returns null for empty or invalid values. Clear dependent results on null; validate physical ranges separately. Test zero and extreme values.
 

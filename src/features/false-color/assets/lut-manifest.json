@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "default_size": 129,
+  "format": "RGBA8",
+  "layout": "B,G,R,RGBA; R fastest",
+  "input": "encoded sRGB",
+  "output": "encoded sRGB",
+  "assets": {
+    "65": {
+      "file": "false-color-65.rgba8.gz",
+      "size": 65,
+      "raw_bytes": 1098500,
+      "gzip_bytes": 454941,
+      "raw_sha256": "f9af2f06bb0eb6f50f424ee7b114001e86a48279cf7e6c2c9c4d4ffe2b7fb467",
+      "gzip_sha256": "51c403b6df6da25357ca0e84c534170d176ae9c2ea0424046dcffacc49d91bb8"
+    },
+    "129": {
+      "file": "false-color-129.rgba8.gz",
+      "size": 129,
+      "raw_bytes": 8586756,
+      "gzip_bytes": 3331559,
+      "raw_sha256": "10bbd9d62fb1a7ee0d4c2c91fbed8bf7493ff66834e0fb0c4a08650cfeb57701",
+      "gzip_sha256": "af7f988b0e462e46d623723fc4065de351feb1adae137d8a5ff2a44a662d1b28"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+.image-view[open] {
+  position: static;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--background);
+  color: var(--text-primary);
+  overflow: visible;
+}
+
+.image-stage {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  container-type: size;
+  background: var(--image-stage, var(--surface));
+  border-radius: var(--radius-sm);
+}
+
+.image-stage:active {
+  cursor: grabbing;
+}
+
+.image-stage canvas {
+  width: min(100cqw, calc(100cqh * var(--image-ratio)));
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+.image-controls,
+.image-zoom {
+  display: flex;
+  align-items: center;
+}
+
+.image-controls {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.image-zoom {
+  border-inline-start: 1px solid var(--separator);
+  margin-inline-start: var(--space-1);
+  padding-inline-start: var(--space-1);
+}
+
+.image-view.image-view-full {
+  position: fixed;
+  inset: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.image-view-full .image-stage {
+  border-radius: 0;
+}

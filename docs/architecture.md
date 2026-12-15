@@ -20,6 +20,8 @@ Cache Storage is for application assets, not user data. Keep temporary work in m
 
 Vite emits root-relative assets. [Workbox via generateSW](https://vite-pwa-org.netlify.app/frameworks/react.html) precaches the shell, manifest, icons and all current chunks, including lazy imports. Navigation falls back to the shell except asset paths and file-like requests. Cloudflare handles first visits; the service worker handles controlled offline navigation. The browser checks registration for updates; the prompt explicitly activates a waiting worker. Workbox cleans obsolete precaches on activation. Revisit the bundle budget before adding large models or media. Never cache private inputs as deployment assets.
 
-## Future imaging
+## Imaging
+
+`components/image` owns local import, bounded sRGB decode, viewer transforms, encoding and sharing helpers. False Color owns mapping, worker, LUTs, legend and preferences. The lazy feature chunk embeds the manifest; Workbox runtime-caches only requested hashed LUT URLs, not image inputs or outputs. See the [measurement notes](../src/features/false-color/README.md).
 
 Start with a tested TypeScript kernel. Specify color space, transfer function, precision and independent preview, processing and export sizes. Display-referred JPEG brightness is not raw scene exposure. Budget decoded memory; release object URLs, ImageBitmaps and temporary buffers. Measure on Apple hardware before adopting workers, Canvas, GPU or WASM paths. Provide a supported fallback or a clear unavailable state.

@@ -4,6 +4,7 @@
   --background: #fff;
   --surface: #f4f5f8;
   --surface-elevated: #fff;
+  --image-stage: #eef0f2;
   --text-primary: #191a1f;
   --text-secondary: #555964;
   --text-tertiary: #666973;
@@ -44,6 +45,7 @@
   --background: #101012;
   --surface: #1e1e22;
   --surface-elevated: #424248;
+  --image-stage: #0b0b0c;
   --text-primary: #fafafa;
   --text-secondary: #b6b6c0;
   --text-tertiary: #a6a6ad;

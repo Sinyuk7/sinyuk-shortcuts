@@ -11,6 +11,8 @@ Read [design system](design-system.md) and [patterns](ui-patterns.md). Run `pnpm
 - `pnpm test:visual`: shared patterns only. See [reference approval](references/README.md). `pnpm exec playwright show-report` opens the latest HTML report.
 - `pnpm test:full`: release checks including build, browser suites and offline language tests. Automated checks do not certify accessibility or installed Safari behavior.
 
+For image workspace changes, inspect screenshots with a real image as well as the empty state. Include original and processed views, menus and settings, export, loading, recoverable errors and a representative landscape viewport. Check whether context, image area, labels and focus are clear in the captures. Use temporary screenshots for these checks. A passing visual run can produce candidates when approved references are absent.
+
 ## Add a feature
 
 For production tools use the stable ID as the feature directory. Keep pure TypeScript math and its Vitest examples next to the page. Register `help: help(id)` and provide `README.md` and `README.zh-Hans.md` with Overview, Usage, Inputs and Outputs, Formulas, Examples, Limitations and References. The shell loads these via Vite `?raw&help`. The build plugin converts Markdown (no HTML or images, HTTPS links only) and fenced `math` LaTeX blocks to HTML and native MathML. No runtime renderer or remote fonts. Test opening, keyboard dismissal, draft preservation and offline first access after precache.
@@ -21,6 +23,8 @@ For production tools use the stable ID as the feature directory. Keep pure TypeS
 4. Prefer standards and existing packages. Review official docs, stable peer ranges, Safari compatibility and bundle impact. Commit the pnpm lockfile with dependency changes; review install-script approvals in `pnpm-workspace.yaml` individually. Do not assume `VITE_` values are secret.
 
 ## Manual checklist
+
+For False Color run `pnpm exec playwright test false-color` (GPU comparison prints per-channel errors), then the production offline check above. Set `PW_PORT` to a free port if another checkout uses 5173. Use `REVIEW_PHOTO=/absolute/path/to/photo.jpg pnpm test:review --tool false-color` for the loaded workspace matrix. An optional `REVIEW_ICC_REFERENCE` PNG of the same size prints per-channel comparison data. Check camera, clipboard permission, pinch and system file sharing on hardware. Do not publish until the ICC source is cleared.
 
 Use a trusted HTTPS test origin approved by the owner. A phone visiting a Mac over plain LAN HTTP is not localhost. Do not bypass security checks. Record OS, browser, app mode and result. Chromium emulation does not verify WebKit.
 

@@ -19,3 +19,5 @@ Instrument uses `--numeric-display` (52px) and `--numeric-control` (28px) for ta
 No nested cards, decorative gradients, ornamental badges, oversized hero copy, default pills, heavy shadows, pervasive glass or tool-specific themes. Keep color coding on library tiles; reserve independent palettes for meaningful data such as false color, RGB or temperature. Never tint the image being measured. Keep content opaque and controls quiet.
 
 See the development gallery at `/dev/design-system` and [page patterns](ui-patterns.md). Add examples for new shared states. Check both appearances before changing shared tokens.
+
+For image tools, use `--image-stage` for the matte around the photo and keep the source pixels visually unmodified by interface chrome. Group icon commands in a compact toolbar with accessible names, localized tooltips and visible focus. Reserve the prominent button for the next action in the current state. Check that the image, grouped controls and transient messages remain readable at actual tool sizes.

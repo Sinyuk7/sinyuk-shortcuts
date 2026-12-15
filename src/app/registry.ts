@@ -2,6 +2,7 @@ import type { Localized } from '../i18n/locale'
 import { messages } from '../i18n/messages'
 import { metadata } from '../features/hello-world/metadata'
 import { demos } from '../features/mock/metadata'
+import { metadata as falseColor } from '../features/false-color/metadata'
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   SunMoon,
@@ -9,6 +10,7 @@ import {
   Thermometer,
   MoveHorizontal,
   Aperture,
+  Blend,
   Hand,
   SunMedium,
   SwatchBook,
@@ -33,6 +35,7 @@ export interface Tool {
   accent?: string
   demo?: boolean
   help?: Localized<() => Promise<string>>
+  workspace?: boolean
   Page: LazyExoticComponent<ComponentType>
 }
 export const toolPath = ({ id }: Tool) => `/tools/${id}`
@@ -52,6 +55,15 @@ export const tools: Tool[] = [
     icon: Hand,
     accent: 'blue',
     Page: lazy(() => import('../features/hello-world/Page')),
+  },
+  {
+    id: 'false-color',
+    ...falseColor,
+    category: 'Photography',
+    icon: Blend,
+    accent: 'teal',
+    workspace: true,
+    Page: lazy(() => import('../features/false-color/Page')),
   },
   {
     id: 'aperture',

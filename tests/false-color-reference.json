@@ -1,0 +1,146 @@
+{
+  "icc_sha256": "228c3bbde5e35c6768b1741288f65c505e71c4c40789c8f30b2f4c43015742e1",
+  "reference": "Pillow/LittleCMS RGB8->RGB8, perceptual, flags=0",
+  "pillow": "12.3.0",
+  "littlecms": "2.19",
+  "numpy": "2.3.5",
+  "layout": "RGBA8 B,G,R,channel; R fastest; alpha 255",
+  "grid_sampling": "round(linspace(0,255,N)) then uniform trilinear interpolation (approximation)",
+  "validation": "CPU only; no Safari/GPU or Capture One equivalence claim",
+  "random_seed": 47,
+  "random_count": 200000,
+  "tests": {
+    "65": {
+      "raw_bytes": 1098500,
+      "gzip_bytes": 454941,
+      "raw_sha256": "f9af2f06bb0eb6f50f424ee7b114001e86a48279cf7e6c2c9c4d4ffe2b7fb467",
+      "gzip_sha256": "51c403b6df6da25357ca0e84c534170d176ae9c2ea0424046dcffacc49d91bb8",
+      "random": {
+        "mae": 0.5168466666666667,
+        "p95": 3.0,
+        "p99": 6.0,
+        "max": 19,
+        "gt5_pct": 1.1275,
+        "exact_pct": 31.672
+      },
+      "neutral_ramp": {
+        "mae": 1.0026041666666667,
+        "p95": 6.25,
+        "p99": 10.449999999999989,
+        "max": 13,
+        "gt5_pct": 7.421875,
+        "exact_pct": 19.53125
+      },
+      "photos": [
+        {
+          "id": 1,
+          "source_sha256": "a91093b5b5de87cb71091a171baf5811ce8f18dbf7d9bf76bc4e4376cf7710a0",
+          "size": [
+            1170,
+            1536
+          ],
+          "mae": 0.5380321477326686,
+          "p95": 4.0,
+          "p99": 7.0,
+          "max": 16,
+          "gt5_pct": 2.9316907051282053,
+          "exact_pct": 26.26224180911681
+        },
+        {
+          "id": 2,
+          "source_sha256": "2687f9cb787cfe8d6ca2ea15043987bf56fa1f93cd77667bb59e0cf5a4068a87",
+          "size": [
+            1320,
+            1763
+          ],
+          "mae": 0.4029253109655832,
+          "p95": 3.0,
+          "p99": 5.0,
+          "max": 14,
+          "gt5_pct": 0.5741762491620688,
+          "exact_pct": 32.048161707832726
+        },
+        {
+          "id": 3,
+          "source_sha256": "7d247320064f9038218b219653c0e24f5a968a9b8ae55b80c3331b3a6d12ca4a",
+          "size": [
+            1462,
+            1946
+          ],
+          "mae": 0.4905800198613827,
+          "p95": 4.0,
+          "p99": 6.0,
+          "max": 16,
+          "gt5_pct": 2.0547251860422935,
+          "exact_pct": 28.87275874043779
+        }
+      ]
+    },
+    "129": {
+      "raw_bytes": 8586756,
+      "gzip_bytes": 3331559,
+      "raw_sha256": "10bbd9d62fb1a7ee0d4c2c91fbed8bf7493ff66834e0fb0c4a08650cfeb57701",
+      "gzip_sha256": "af7f988b0e462e46d623723fc4065de351feb1adae137d8a5ff2a44a662d1b28",
+      "random": {
+        "mae": 0.46391,
+        "p95": 3.0,
+        "p99": 5.0,
+        "max": 11,
+        "gt5_pct": 0.481,
+        "exact_pct": 35.167
+      },
+      "neutral_ramp": {
+        "mae": 0.7604166666666666,
+        "p95": 5.0,
+        "p99": 6.449999999999989,
+        "max": 9,
+        "gt5_pct": 2.34375,
+        "exact_pct": 24.21875
+      },
+      "photos": [
+        {
+          "id": 1,
+          "source_sha256": "a91093b5b5de87cb71091a171baf5811ce8f18dbf7d9bf76bc4e4376cf7710a0",
+          "size": [
+            1170,
+            1536
+          ],
+          "mae": 0.46375756766381765,
+          "p95": 4.0,
+          "p99": 5.0,
+          "max": 9,
+          "gt5_pct": 0.7449140847578348,
+          "exact_pct": 30.625000000000004
+        },
+        {
+          "id": 2,
+          "source_sha256": "2687f9cb787cfe8d6ca2ea15043987bf56fa1f93cd77667bb59e0cf5a4068a87",
+          "size": [
+            1320,
+            1763
+          ],
+          "mae": 0.3451729432727731,
+          "p95": 2.0,
+          "p99": 4.0,
+          "max": 9,
+          "gt5_pct": 0.11859949466302275,
+          "exact_pct": 34.49844445590333
+        },
+        {
+          "id": 3,
+          "source_sha256": "7d247320064f9038218b219653c0e24f5a968a9b8ae55b80c3331b3a6d12ca4a",
+          "size": [
+            1462,
+            1946
+          ],
+          "mae": 0.4361578159789932,
+          "p95": 3.0,
+          "p99": 4.0,
+          "max": 10,
+          "gt5_pct": 0.2964093450664522,
+          "exact_pct": 33.657943686090796
+        }
+      ]
+    }
+  }
+}
