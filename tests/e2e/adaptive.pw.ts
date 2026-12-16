@@ -135,7 +135,7 @@ test('conversion keeps the aperture size stable and offers common presets first'
   page,
 }) => {
   await page.setViewportSize({ width: 393, height: 852 })
-  await page.goto('/tools/exposure?study=B')
+  await page.goto('/tools/exposure')
   const field = page.getByRole('textbox', { name: 'Initial aperture' })
   const size = await field.evaluate((el) => getComputedStyle(el).fontSize)
   for (const value of ['8', '1.6', '11.31']) {

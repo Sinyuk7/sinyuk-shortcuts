@@ -21,10 +21,10 @@ import { ChevronLeft } from 'lucide-react'
 import { readAppearance, saveAppearance } from '../platform/storage'
 import { categories, toolPath, tools, type Tool } from './registry'
 import { Update, type OfflineState } from './Update'
+import '../styles/exposure-conversion.css'
 import { Help } from './Help'
 
 const Gallery = import.meta.env.DEV ? lazy(() => import('../dev/Gallery')) : null
-if (import.meta.env.DEV) void import('../dev/study.css')
 
 function Failure() {
   const { t } = useLanguage()
@@ -140,7 +140,11 @@ export default function AppScaffold() {
         clear={() => setQuery('')}
       />
       <main
-        data-study={import.meta.env.DEV ? exposureStudy() : undefined}
+        data-exposure={
+          activeTool?.id === 'exposure' && !settings
+            ? (import.meta.env.DEV && exposureStudy()) || 'B'
+            : undefined
+        }
         tabIndex={-1}
         className={
           settings

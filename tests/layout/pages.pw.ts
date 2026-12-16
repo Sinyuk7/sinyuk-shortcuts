@@ -52,7 +52,9 @@ for (const locale of ['en', 'zh-Hans'] as const)
               )
             expect.soft(small, name).toEqual([])
             if (selector === loadedBody && (await page.locator('.meter-layout output').count())) {
-              const params = (await page.locator('.parameters').boundingBox())!
+              const params = (await page
+                .locator(name === 'exposure' ? '.parameters > .reading' : '.parameters')
+                .boundingBox())!
               const result = (await page.locator('.result').boundingBox())!
               expect
                 .soft(

@@ -108,7 +108,7 @@ function ExposureScale({
 
 export default function Page() {
   const study = import.meta.env.DEV && exposureStudy()
-  const { tr, fmt, signed, f, nearest } = usePhoto(),
+  const { tr, fmt, signed, f } = usePhoto(),
     { d, update, actions } = useDraft<Draft>(
       study ? 'exposure-preview' : 'exposure',
       defaults,
@@ -157,38 +157,22 @@ export default function Page() {
               <strong className="ev-light">
                 {tr('Light', '光量')} ×{fmt(r.light, 3)}
               </strong>
-              {!study && (
-                <span>
-                  {d.standard ? '' : nearest + ' f/' + nearestAperture(r.result) + ' · '}
-                  {exact} {f(r.result)}
-                </span>
-              )}
             </>
           )
         }
-        hint={
-          study
-            ? undefined
-            : tr(
-                'More light raises the meter F value. This is not opening the lens.',
-                '增加灯光光量会提高测光 F 值，不是开大镜头光圈。',
-              )
-        }
       >
-        {study && (
-          <div
-            className="study-start"
-            style={
-              {
-                '--draft-width':
-                  Math.max(1.2, d.a.length + 0.15 - (/[.,]/.test(d.a) ? 0.45 : 0)) + 'ch',
-              } as CSSProperties
-            }
-          >
-            {aperture(tr('Initial aperture', '初始光圈'), 'a')}
-            {type}
-          </div>
-        )}
+        <div
+          className="conversion-start"
+          style={
+            {
+              '--draft-width':
+                Math.max(1.2, d.a.length + 0.15 - (/[.,]/.test(d.a) ? 0.45 : 0)) + 'ch',
+            } as CSSProperties
+          }
+        >
+          {aperture(tr('Initial aperture', '初始光圈'), 'a')}
+          {type}
+        </div>
         <Field
           sign
           label={tr('Light change', '光量变化')}
@@ -200,12 +184,6 @@ export default function Page() {
         />
         <ExposureScale value={num(d.ev)} step={d.step} change={(index) => move(index, true)} />
         <Steps index={d.step} change={(step) => update({ step })} />
-        {!study && (
-          <>
-            {aperture(tr('Initial aperture', '初始光圈'), 'a')}
-            {type}
-          </>
-        )}
       </Photo>
     )
   }
